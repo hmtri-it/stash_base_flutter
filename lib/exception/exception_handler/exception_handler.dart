@@ -28,16 +28,16 @@ class ExceptionHandler {
 
     switch (appException.action) {
       case AppExceptionAction.showSnackBar:
-        _ref.nav.showSnackBar(CommonPopup.errorSnackBar(appException.message));
+        _ref.nav.showSnackBar(CommonSnackBar.error(message: appException.message));
         break;
       case AppExceptionAction.showDialog:
         await _ref.nav.showDialog(
-          CommonPopup.errorDialog(appException.message),
+          ErrorDialog.error(message: appException.message),
         );
         break;
       case AppExceptionAction.showDialogWithRetry:
         await _ref.nav.showDialog(
-          CommonPopup.errorWithRetryDialog(
+          ErrorDialog.errorWithRetry(
             message: appException.message,
             onRetryPressed: () async {
               await appException.onRetry?.call();
@@ -47,7 +47,7 @@ class ExceptionHandler {
         break;
       case AppExceptionAction.showForceLogoutDialog:
         await _ref.nav.showDialog(
-          CommonPopup.errorDialog(appException.message),
+          ErrorDialog.error(message: appException.message),
         );
         try {
           await _ref.sharedViewModel.forceLogout();
@@ -58,16 +58,14 @@ class ExceptionHandler {
         break;
       case AppExceptionAction.showNonCancelableDialog:
         await _ref.nav.showDialog(
-          CommonPopup.errorDialog(
-            appException.message,
-          ),
+          ErrorDialog.error(message: appException.message),
           barrierDismissible: false,
           canPop: false,
         );
         break;
       case AppExceptionAction.showMaintenanceDialog:
         await _ref.nav.showDialog(
-          CommonPopup.maintenanceModeDialog(
+          MaintenanceModeDialog(
             message: appException.message,
           ),
           barrierDismissible: false,

@@ -210,7 +210,7 @@ class InfiniteGrid extends StatelessWidget {
       scrollDirection: scrollDirection,
       reverse: reverse,
       controller: scrollController,
-      physics: physics,
+      physics: physics ?? const AlwaysScrollableScrollPhysics(),
       cacheExtent: cacheExtent,
       slivers: [
         _ContextualSliverPadding(

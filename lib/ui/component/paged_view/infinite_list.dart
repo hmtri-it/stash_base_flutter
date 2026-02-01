@@ -224,7 +224,7 @@ class InfiniteList extends StatelessWidget {
       reverse: reverse,
       shrinkWrap: shrinkWrap,
       controller: scrollController,
-      physics: physics,
+      physics: physics ?? const AlwaysScrollableScrollPhysics(),
       cacheExtent: cacheExtent,
       slivers: [
         _ContextualSliverPadding(

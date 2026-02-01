@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:focus_detector_v2/focus_detector_v2.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -16,6 +17,8 @@ abstract class BasePage<ST extends BaseState, P extends ProviderListenable<Commo
     AppColors.of(context);
     l10n = AppString.of(context)!;
 
+    final loadingOverlayEntry = useState<OverlayEntry?>(null);
+
     ref.listen(
       provider.select((value) => value.appException),
       (previous, next) {
@@ -25,21 +28,49 @@ abstract class BasePage<ST extends BaseState, P extends ProviderListenable<Commo
       },
     );
 
+    ref.listen(provider.select((value) => value.isLoading), (previous, next) {
+      if (next == true && loadingOverlayEntry.value == null) {
+        _showLoadingOverlay(context: context, loadingOverlayEntry: loadingOverlayEntry);
+      } else if (previous == true && next == false && loadingOverlayEntry.value != null) {
+        _hideLoadingOverlay(loadingOverlayEntry);
+      }
+    });
+
     return FocusDetector(
       key: Key(screenViewEvent.fullKey),
       onVisibilityGained: () => onVisibilityChanged(ref),
-      child: Stack(
+      child: buildPage(context, ref),
+    );
+  }
+
+  void _showLoadingOverlay({
+    required BuildContext context,
+    required ValueNotifier<OverlayEntry?> loadingOverlayEntry,
+  }) {
+    if (!context.mounted) return;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final entry = OverlayEntry(
+      builder: (ctx) => Stack(
         children: [
-          buildPage(context, ref),
-          Consumer(
-            builder: (BuildContext context, WidgetRef ref, Widget? child) => Visibility(
-              visible: ref.watch(provider.select((value) => value.isLoading)),
-              child: buildPageLoading(),
-            ),
+          const ModalBarrier(
+            dismissible: false,
+            // ignore: avoid_hard_coded_colors
+            color: Colors.black54,
           ),
+          Center(child: buildPageLoading()),
         ],
       ),
     );
+    overlay.insert(entry);
+    loadingOverlayEntry.value = entry;
+  }
+
+  void _hideLoadingOverlay(ValueNotifier<OverlayEntry?> loadingOverlayEntry) {
+    final entry = loadingOverlayEntry.value;
+    if (entry != null) {
+      entry.remove();
+      loadingOverlayEntry.value = null;
+    }
   }
 
   // ignore: prefer_named_parameters

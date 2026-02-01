@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../index.dart';
+import '../../../index.dart';
 
-class MaintenanceModeDialog extends StatelessWidget {
+class MaintenanceModeDialog extends BasePopup {
   const MaintenanceModeDialog({
     super.key,
     required this.message,
-  });
+  }) : super(popupId: 'MaintenanceModeDialog');
 
   final String message;
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildPopup(BuildContext context) {
     return CommonScaffold(
       body: Padding(
         padding: const EdgeInsets.all(24),

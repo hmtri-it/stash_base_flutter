@@ -24,7 +24,7 @@ class MyProfilePage extends BasePage<MyProfileState,
         Future.microtask(() {
           ref.read(provider.notifier).getMe();
         });
-        
+
         return null;
       },
       const [],
@@ -79,9 +79,8 @@ class MyProfilePage extends BasePage<MyProfileState,
                 ),
               ),
               onTap: () {
-                ref.read(appNavigatorProvider).showDialog(CommonPopup.confirmDialog(
-                      message: l10n.logoutConfirm,
-                      onConfirm: () => ref.read(provider.notifier).logout(),
+                ref.read(appNavigatorProvider).showDialog(ConfirmDialog.logOut(
+                      doOnConfirm: () => ref.read(provider.notifier).logout(),
                     ));
               },
             ),
@@ -95,11 +94,8 @@ class MyProfilePage extends BasePage<MyProfileState,
                 ),
               ),
               onTap: () {
-                ref.read(appNavigatorProvider).showDialog(CommonPopup.confirmDialog(
-                      message: l10n.deleteAccountConfirm,
-                      onConfirm: () {
-                        ref.read(provider.notifier).deleteAccount();
-                      },
+                ref.read(appNavigatorProvider).showDialog(ConfirmDialog.deleteAccount(
+                      doOnConfirm: () => ref.read(provider.notifier).deleteAccount(),
                     ));
               },
             ),
