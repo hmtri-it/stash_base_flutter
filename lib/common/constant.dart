@@ -17,7 +17,7 @@ class Constant {
 
   // Paging
   static const initialPage = 1;
-  static const itemsPerPage = 30;
+  static const itemsPerPage = 20;
   static const invisibleItemsThreshold = 3;
 
   // Shimmer
@@ -59,11 +59,9 @@ class Constant {
   // Orientation
   static const mobileOrientation = [
     DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
   ];
   static const tabletOrientation = [
     DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
   ];
 
   // Can not use AppColor here
@@ -89,6 +87,9 @@ class Constant {
   static const thirdRetryInterval = Duration(seconds: 4);
   static const defaultErrorResponseDecoderType = ErrorResponseDecoderType.jsonObject;
   static const defaultSuccessResponseDecoderType = SuccessResponseDecoderType.dataJsonObject;
+  // Config for upload file to s3
+  static const receiveTimeoutUpload = Duration(seconds: 30);
+  static const sendTimeoutUpload = Duration(seconds: 30);
 
   // error field
   static const nickname = 'nickname';
@@ -110,7 +111,7 @@ class Constant {
   // header
   static const basicAuthorization = 'Authorization';
   static const jwtAuthorization = 'JWT-Authorization';
-  static const userAgentKey = 'User-Agent';
+  static const userAgentKey = 'Custom-User-Agent';
   static const bearer = 'Bearer';
 
   // response

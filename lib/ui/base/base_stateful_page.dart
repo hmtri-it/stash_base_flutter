@@ -20,7 +20,6 @@ abstract class BaseStatefulPageState<
 
   @override
   Widget build(BuildContext context) {
-    AppDimen.init();
     AppColors.of(context);
     l10n = AppString.of(context)!;
 

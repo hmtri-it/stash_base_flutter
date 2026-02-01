@@ -61,9 +61,14 @@ class RefreshTokenInterceptor extends BaseInterceptor {
     _isRefreshing = true;
     final refreshToken = await appPreferences.refreshToken;
     final refreshTokenResponse = await _callRefreshTokenApi(refreshToken);
-    await appPreferences.saveAccessToken(
-      refreshTokenResponse?.data?.accessToken ?? '',
-    );
+    await Future.wait([
+      appPreferences.saveAccessToken(
+        refreshTokenResponse?.data?.accessToken ?? '',
+      ),
+      appPreferences.saveRefreshToken(
+        refreshTokenResponse?.data?.refreshToken ?? '',
+      ),
+    ]);
 
     return refreshTokenResponse?.data?.accessToken ?? '';
   }
@@ -104,24 +109,28 @@ class RefreshTokenInterceptor extends BaseInterceptor {
     }
   }
 
-  Future<DataResponse<ApiRefreshTokenData>?> _callRefreshTokenApi(
+  Future<DataResponse<RefreshTokenData>?> _callRefreshTokenApi(
     String refreshToken,
   ) async {
     try {
-      final response = await refreshTokenApiClient
-          .request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+      final response =
+          await refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
         method: RestMethod.post,
-        path: 'v1/auth/refresh',
-        body: {'refresh_token': refreshToken},
-        decoder: (json) =>
-            ApiRefreshTokenData.fromJson(json.safeCast<Map<String, dynamic>>() ?? {}),
+        path: 'v1/refresh',
+        body: {
+          'refresh_token': refreshToken,
+        },
+        successResponseDecoderType: SuccessResponseDecoderType.dataJsonObject,
+        decoder: (json) => RefreshTokenData.fromJson(json.safeCast<Map<String, dynamic>>() ?? {}),
       );
 
       return response;
       // ignore: missing_log_in_catch_block
     } catch (e) {
       // TODO(minh): fix depend on project #0
-      if (e is RemoteException && e.generalServerErrorId == Constant.refreshTokenFailedErrorId) {
+      if (e is RemoteException &&
+          (e.kind == RemoteExceptionKind.serverUndefined ||
+              e.kind == RemoteExceptionKind.otherServerDefined)) {
         throw RemoteException(kind: RemoteExceptionKind.refreshTokenFailed);
       }
 

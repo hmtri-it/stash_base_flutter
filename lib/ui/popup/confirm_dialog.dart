@@ -26,7 +26,7 @@ class ConfirmDialog extends ConsumerWidget {
         message,
         style: style(
           color: color.black,
-          fontSize: 14.rps,
+          fontSize: 14,
         ),
       ),
       actions: [

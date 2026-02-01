@@ -8,8 +8,8 @@ part 'home_state.freezed.dart';
 sealed class HomeState extends BaseState with _$HomeState {
   const HomeState._();
 
-  const factory HomeState({
-    @Default('') String keyword,
-    @Default(<FirebaseConversationData>[]) List<FirebaseConversationData> conversationList,
+  factory HomeState({
+    @Default(LoadMoreOutput<NotificationData>(data: <NotificationData>[]))
+    LoadMoreOutput<NotificationData> notifications,
   }) = _HomeState;
 }

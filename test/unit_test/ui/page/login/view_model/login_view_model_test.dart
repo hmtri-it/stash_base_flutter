@@ -121,7 +121,9 @@ void main() {
           when(() => firebaseFirestoreService.updateCurrentUser(
                 userId: any(named: 'userId'),
                 data: any(named: 'data'),
-              )).thenAnswer((_) async {});
+              )).thenAnswer((_) async {
+                return null;
+              });
           when(() => sharedViewModel.deviceToken).thenAnswer((_) async => deviceToken);
         },
         actions: (vm) => vm.login(),

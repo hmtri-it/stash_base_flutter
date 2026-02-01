@@ -14,7 +14,7 @@ class MaintenanceModeDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return CommonScaffold(
       body: Padding(
-        padding: EdgeInsets.all(24.rps),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -23,27 +23,27 @@ class MaintenanceModeDialog extends StatelessWidget {
               alignment: Alignment.topCenter,
               child: CommonImage.asset(
                 path: image.imageAppIcon,
-                width: 128.rps,
-                height: 128.rps,
+                width: 128,
+                height: 128,
               ),
             ),
-            SizedBox(height: 32.rps),
+            const SizedBox(height: 32),
             CommonText(
               l10n.maintenanceTitle,
               style: style(
                 height: 1.18,
                 color: color.black,
-                fontSize: 16.rps,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            SizedBox(height: 8.rps),
+            const SizedBox(height: 8),
             CommonText(
               message,
               style: style(
                 height: 1.5,
                 color: color.black,
-                fontSize: 14.rps,
+                fontSize: 14,
                 fontWeight: FontWeight.w400,
               ),
             ),

@@ -15,11 +15,21 @@ class MyProfileViewModel extends BaseViewModel<MyProfileState> {
 
   final Ref _ref;
 
+  Future<void> getMe() {
+    return runCatching(
+      action: () async {
+        final userData = await _ref.appApiService.getMe();
+        data = data.copyWith(userData: userData);
+      },
+    );
+  }
+
   Future<void> logout() {
     return runCatching(
       action: () async {
-        await _ref.sharedViewModel.logout();
+        await _ref.appApiService.logout();
       },
+      doOnCompleted: () async => await _ref.sharedViewModel.forceLogout(),
       handleErrorWhen: (_) => false,
     );
   }
@@ -27,16 +37,10 @@ class MyProfileViewModel extends BaseViewModel<MyProfileState> {
   Future<void> deleteAccount() async {
     return runCatching(
       action: () async {
-        final userId = _ref.appPreferences.userId;
-        await _ref.appPreferences.clearCurrentUserData();
-        await _ref.firebaseFirestoreService.deleteUser(userId);
-        await _ref.firebaseAuthService.deleteAccount();
-        await _ref.nav.replaceAll([const LoginRoute()]);
+        await _ref.appApiService.deleteAccount();
       },
+      doOnCompleted: () async => await _ref.sharedViewModel.forceLogout(),
       handleErrorWhen: (_) => false,
-      doOnError: (e) async {
-        await _ref.nav.replaceAll([const LoginRoute()]);
-      },
     );
   }
 }

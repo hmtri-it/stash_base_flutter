@@ -43,7 +43,7 @@ void main() {
       refreshTokenInterceptor.onError(dummyError, handler);
 
       verifyNever(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -74,14 +74,14 @@ void main() {
       final errorHandler = _MockErrorInterceptorHandler();
 
       when(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
           decoder: any(named: 'decoder'),
         ),
       ).thenAnswer((_) async => const DataResponse(
-            data: ApiRefreshTokenData(accessToken: newAccessToken),
+            data: RefreshTokenData(accessToken: newAccessToken),
           ));
       when(() => appPreferences.saveAccessToken(any())).thenAnswer((_) async {});
       when(() => appPreferences.refreshToken).thenAnswer((_) async => refreshToken);
@@ -92,7 +92,7 @@ void main() {
       await Future<dynamic>.delayed(5.milliseconds);
 
       verify(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -124,7 +124,7 @@ void main() {
 
       when(() => appPreferences.refreshToken).thenAnswer((_) async => 'refreshToken');
       when(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -137,7 +137,7 @@ void main() {
       await Future<dynamic>.delayed(5.milliseconds);
 
       verify(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -186,14 +186,14 @@ void main() {
       final secondErrorHandler = _MockErrorInterceptorHandler();
 
       when(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
           decoder: any(named: 'decoder'),
         ),
       ).thenAnswer((_) async => const DataResponse(
-            data: ApiRefreshTokenData(accessToken: newAccessToken),
+            data: RefreshTokenData(accessToken: newAccessToken),
           ));
       when(() => appPreferences.saveAccessToken(any())).thenAnswer((_) async {});
       when(() => appPreferences.refreshToken).thenAnswer((_) async => 'refreshToken');
@@ -208,7 +208,7 @@ void main() {
       await Future<dynamic>.delayed(5.milliseconds);
 
       verify(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -251,7 +251,7 @@ void main() {
 
       when(() => appPreferences.refreshToken).thenAnswer((_) async => 'refreshToken');
       when(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),
@@ -265,7 +265,7 @@ void main() {
       await Future<dynamic>.delayed(5.milliseconds);
 
       verify(
-        () => refreshTokenApiClient.request<ApiRefreshTokenData, DataResponse<ApiRefreshTokenData>>(
+        () => refreshTokenApiClient.request<RefreshTokenData, DataResponse<RefreshTokenData>>(
           method: RestMethod.post,
           path: 'v1/auth/refresh',
           body: any(named: 'body'),

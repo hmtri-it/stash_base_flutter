@@ -13,7 +13,6 @@ abstract class BasePage<ST extends BaseState, P extends ProviderListenable<Commo
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    AppDimen.init();
     AppColors.of(context);
     l10n = AppString.of(context)!;
 

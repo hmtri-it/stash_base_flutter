@@ -19,7 +19,9 @@ class MockLoadMoreExampleViewModel extends StateNotifier<CommonState<LoadMoreExa
 LoadMoreExampleViewModel _buildLoadMoreExampleViewModel(CommonState<LoadMoreExampleState> state) {
   final vm = MockLoadMoreExampleViewModel(state);
 
-  when(() => vm.fetchUsers(isInitialLoad: any(named: 'isInitialLoad'))).thenAnswer((_) async {});
+  when(() => vm.fetchUsers(isInitialLoad: any(named: 'isInitialLoad'))).thenAnswer((_) async {
+    return null;
+  });
 
   return vm;
 }
@@ -117,7 +119,7 @@ void main() {
                     users: LoadMoreOutput(
                       data: List.generate(
                         Constant.itemsPerPage,
-                        (index) => ApiUserData(
+                        (index) => UserData(
                           id: 1,
                           email: 'nghiand1@nals.vn',
                           birthday: DateTime(2000, 1, 1),

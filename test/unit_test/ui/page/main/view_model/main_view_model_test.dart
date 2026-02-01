@@ -175,28 +175,25 @@ void main() {
 
   group('getInitialMessage', () {
     test('when `firebaseMessagingService.initialMessage` is not null', () async {
-      const appNotification = AppNotification(conversationId: 'abc123');
-      final remoteMessage = RemoteMessage(
+      const conversationId = 'abc123';
+      const remoteMessage = RemoteMessage(
         data: {
-          Constant.fcmConversationId: appNotification.conversationId,
+          Constant.fcmConversationId: conversationId,
         },
       );
       when(() => firebaseMessagingService.initialMessage).thenAnswer((_) async => remoteMessage);
-      when(() => remoteMessageAppNotificationMapper.mapToLocal(remoteMessage))
-          .thenReturn(appNotification);
       when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
       when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
 
       await mainViewModel.getInitialMessage();
 
-      verify(() => remoteMessageAppNotificationMapper.mapToLocal(remoteMessage)).called(1);
       verify(() => navigator.getCurrentRouteName()).called(1);
       verify(() => navigator.push(
             any(
               that: isA<ChatRoute>().having(
                 (route) => route.args?.conversation,
                 'conversation',
-                FirebaseConversationData(id: appNotification.conversationId),
+                FirebaseConversationData(id: conversationId),
               ),
             ),
           )).called(1);
@@ -205,17 +202,15 @@ void main() {
 
   group('listenOnMessageOpenedApp', () {
     test('when `firebaseMessagingService.onMessageOpenedApp` emits a non-empty value', () async {
-      const appNotification = AppNotification(conversationId: 'abc123');
-      final remoteMessage = RemoteMessage(
+      const conversationId = 'abc123';
+      const remoteMessage = RemoteMessage(
         data: {
-          Constant.fcmConversationId: appNotification.conversationId,
+          Constant.fcmConversationId: conversationId,
         },
       );
       when(() => firebaseMessagingService.onMessageOpenedApp)
           .thenAnswer((_) => Stream.value(remoteMessage));
       when(() => localPushNotificationHelper.cancelAll()).thenAnswer((_) async {});
-      when(() => remoteMessageAppNotificationMapper.mapToLocal(remoteMessage))
-          .thenReturn(appNotification);
       when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
       when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
 
@@ -223,13 +218,12 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 100));
 
       verify(() => localPushNotificationHelper.cancelAll()).called(1);
-      verify(() => remoteMessageAppNotificationMapper.mapToLocal(remoteMessage)).called(1);
       verify(() => navigator.push(
             any(
               that: isA<ChatRoute>().having(
                 (route) => route.args?.conversation,
                 'conversation',
-                FirebaseConversationData(id: appNotification.conversationId),
+                FirebaseConversationData(id: conversationId),
               ),
             ),
           )).called(1);

@@ -12,15 +12,15 @@ void main() {
           {'uid': 2, 'email': 'name2'},
         ],
       };
-      final decoder = (json) => ApiUserData.fromJson(json as Map<String, dynamic>);
-      const expected = PagingDataResponse<ApiUserData>(
-        results: [
-          ApiUserData(id: 1, email: 'name1'),
-          ApiUserData(id: 2, email: 'name2'),
+      final decoder = (json) => UserData.fromJson(json as Map<String, dynamic>);
+      const expected = PagingDataResponse<UserData>(
+        data: [
+          UserData(id: 1, email: 'name1'),
+          UserData(id: 2, email: 'name2'),
         ],
       );
       // act
-      final result = PagingDataResponseDecoder<ApiUserData>().mapToDataModel(
+      final result = PagingDataResponseDecoder<UserData>().mapToDataModel(
         response: response,
         decoder: decoder,
       );
@@ -29,7 +29,7 @@ void main() {
     });
 
     test('should return null when decoder is null', () async {
-      final result = PagingDataResponseDecoder<ApiUserData>().mapToDataModel(
+      final result = PagingDataResponseDecoder<UserData>().mapToDataModel(
         response: '',
         decoder: null,
       );
@@ -39,9 +39,9 @@ void main() {
 
     test('should return null when response is not Map<String, dynamic>', () async {
       final response = [];
-      final decoder = (json) => ApiUserData.fromJson(json as Map<String, dynamic>);
+      final decoder = (json) => UserData.fromJson(json as Map<String, dynamic>);
 
-      final result = PagingDataResponseDecoder<ApiUserData>().mapToDataModel(
+      final result = PagingDataResponseDecoder<UserData>().mapToDataModel(
         response: response,
         decoder: decoder,
       );

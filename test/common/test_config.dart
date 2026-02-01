@@ -19,7 +19,6 @@ class TestConfig {
         deviceHelperProvider.overrideWith(
           (_) => deviceHelper,
         ),
-        isDarkModeProvider.overrideWith((ref) => false),
       ];
 
   static List<TestDevice> targetGoldenTestDevices({

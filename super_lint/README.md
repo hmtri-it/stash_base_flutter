@@ -8,15 +8,12 @@
   - [2. prefer_named_parameters](#2-prefer_named_parameters)
   - [3. prefer_is_empty_string](#3-prefer_is_empty_string)
   - [4. prefer_is_not_empty_string](#4-prefer_is_not_empty_string)
-  - [5. incorrect_todo_comment](#5-incorrect_todo_comment)
   - [6. prefer_async_await](#6-prefer_async_await)
-  - [7. prefer_lower_case_test_description](#7-prefer_lower_case_test_description)
   - [8. test_folder_must_mirror_lib_folder](#8-test_folder_must_mirror_lib_folder)
   - [9. avoid_hard_coded_colors](#9-avoid_hard_coded_colors)
   - [10. prefer_common_widgets](#10-prefer_common_widgets)
   - [11. avoid_hard_coded_strings](#11-avoid_hard_coded_strings)
   - [12. incorrect_parent_class](#12-incorrect_parent_class)
-  - [13. missing_expanded_or_flexible](#13-missing_expanded_or_flexible)
   - [14. prefer_importing_index_file](#14-prefer_importing_index_file)
   - [15. avoid_using_text_style_constructor_directly](#15-avoid_using_text_style_constructor_directly)
   - [16. incorrect_screen_name_parameter_value](#16-incorrect_screen_name_parameter_value)
@@ -25,10 +22,7 @@
   - [19. incorrect_event_name](#19-incorrect_event_name)
   - [20. incorrect_screen_name_enum_value](#20-incorrect_screen_name_enum_value)
   - [21. avoid_dynamic](#21-avoid_dynamic)
-  - [22. avoid_nested_conditions](#22-avoid_nested_conditions)
-  - [23. avoid_using_if_else_with_enums](#23-avoid_using_if_else_with_enums)
   - [24. avoid_using_unsafe_cast](#24-avoid_using_unsafe_cast)
-  - [25. missing_log_in_catch_block](#25-missing_log_in_catch_block)
   - [26. missing_run_catching](#26-missing_run_catching)
   - [27. util_functions_must_be_static](#27-util_functions_must_be_static)
   - [28. missing_extension_method_for_events](#28-missing_extension_method_for_events)
@@ -38,10 +32,7 @@
   - [32. require_matching_file_and_class_name](#32-require_matching_file_and_class_name)
   - [33. missing_golden_test](#33-missing_golden_test)
   - [34. avoid_using_datetime_now](#34-avoid_using_datetime_now)
-  - [35. empty_test_group](#35-empty_test_group)
   - [36. incorrect_golden_image_name](#36-incorrect_golden_image_name)
-  - [37. invalid_test_group_name](#37-invalid_test_group_name)
-  - [38. missing_test_group](#38-missing_test_group)
   - [39. avoid_using_enum_name_as_key](#39-avoid_using_enum_name_as_key)
 
 ## Common Parameters
@@ -228,33 +219,6 @@ void test(String a) {
 }
 ```
 
-### 5. incorrect_todo_comment
-
-TODO comments phải có username, description và issue number (hoặc #0 nếu không có issue).
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- incorrect_todo_comment:
-```
-
-**Good**:
-
-```dart
-// TODO(minhnt3): Remove this file when the issue is fixed #123 issue number.
-// TODO(minhnt3): Remove this file when the issue is fixed #0
-```
-
-**Bad**:
-
-```dart
-// TODO(minhnt3): Remove this file when the issue is fixed.
-// TODO: Remove this file when the issue is fixed #123.
-// TODO(minhnt3): Remove this file when the issue is fixed #-123 .
-```
-
 ### 6. prefer_async_await
 
 Ưu tiên sử dụng async/await syntax thay vì .then invocations.
@@ -290,40 +254,6 @@ Future<void> test() async {
   future.then((value) => print('then'));
   future.then((value) => null).then((value) => null);
 }
-```
-
-### 7. prefer_lower_case_test_description
-
-Viết thường ký tự đầu tiên khi viết test descriptions.
-
-**Parameters**:
-- `test_methods` (List<Map<String, String>>, default: test methods list): Danh sách các test methods và parameter names
-
-**QuickFix**: Tự động lowercase ký tự đầu tiên
-
-```yaml
-- prefer_lower_case_test_description:
-    test_methods:
-      - method_name: "test"
-        param_name: "description"
-      - method_name: "blocTest"
-        param_name: "desc"
-```
-
-**Good**:
-
-```dart
-test('lowercase text', () {});
-test('1lowercase text', () {});
-blocTest('lowercase text', () {});
-testGoldens('lowercase text', () {});
-```
-
-**Bad**:
-
-```dart
-test('Uppercase text', () {});
-blocTest('Uppercase text', () {});
 ```
 
 ### 8. test_folder_must_mirror_lib_folder
@@ -472,42 +402,6 @@ class MyScreen extends StatelessWidget {
 class MyScreen extends StatefulWidget {
   // Should be StatelessWidget if no state management
 }
-```
-
-### 13. missing_expanded_or_flexible
-
-Sử dụng Expanded hoặc Flexible cho widgets trong Row/Column khi cần thiết.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- missing_expanded_or_flexible:
-```
-
-**Good**:
-
-```dart
-Row(
-  children: [
-    Expanded(
-      child: Text('Long text'),
-    ),
-    Icon(Icons.star),
-  ],
-)
-```
-
-**Bad**:
-
-```dart
-Row(
-  children: [
-    Text('Very long text that might overflow'),
-    Icon(Icons.star),
-  ],
-)
 ```
 
 ### 14. prefer_importing_index_file
@@ -746,76 +640,6 @@ dynamic getValue() {
 dynamic someVariable;
 ```
 
-### 22. avoid_nested_conditions
-
-Tránh deeply nested conditions.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- avoid_nested_conditions:
-```
-
-**Good**:
-
-```dart
-if (!isValid) return;
-if (!isEnabled) return;
-if (!hasPermission) return;
-// proceed with logic
-```
-
-**Bad**:
-
-```dart
-if (isValid) {
-  if (isEnabled) {
-    if (hasPermission) {
-      // proceed with logic
-    }
-  }
-}
-```
-
-### 23. avoid_using_if_else_with_enums
-
-Sử dụng switch statements với enums thay vì if-else.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- avoid_using_if_else_with_enums:
-```
-
-**Good**:
-
-```dart
-switch (status) {
-  case Status.active:
-    return 'Active';
-  case Status.inactive:
-    return 'Inactive';
-  case Status.pending:
-    return 'Pending';
-}
-```
-
-**Bad**:
-
-```dart
-if (status == Status.active) {
-  return 'Active';
-} else if (status == Status.inactive) {
-  return 'Inactive';
-} else {
-  return 'Pending';
-}
-```
-
 ### 24. avoid_using_unsafe_cast
 
 Tránh unsafe type casting.
@@ -841,39 +665,6 @@ if (value is String) {
 
 ```dart
 final stringValue = value as String;
-```
-
-### 25. missing_log_in_catch_block
-
-Catch blocks phải include logging.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- missing_log_in_catch_block:
-```
-
-**Good**:
-
-```dart
-try {
-  // ...
-} catch (e) {
-  log('Error occurred: $e');
-  rethrow;
-}
-```
-
-**Bad**:
-
-```dart
-try {
-  // ...
-} catch (e) {
-  rethrow;
-}
 ```
 
 ### 26. missing_run_catching
@@ -1161,36 +952,6 @@ final current = DateTime.now();
 final current2 = DateTimeUtil.now; // Cả hai đều không được phép
 ```
 
-### 35. empty_test_group
-
-Test groups không được để trống.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- empty_test_group:
-```
-
-**Good**:
-
-```dart
-group('login tests', () {
-  test('should login successfully', () {
-    // test implementation
-  });
-});
-```
-
-**Bad**:
-
-```dart
-group('login tests', () {
-  // empty group
-});
-```
-
 ### 36. incorrect_golden_image_name
 
 Golden image filename phải start với page name và equal test description.
@@ -1225,83 +986,6 @@ testGoldens('valid credentials', (tester) async {
     widget: LoginPage(),
   );
 });
-```
-
-### 37. invalid_test_group_name
-
-Test group names phải hợp lệ và follow conventions.
-
-**Parameters**: Chỉ có [common parameters](#common-parameters)
-
-**QuickFix**: Không có
-
-```yaml
-- invalid_test_group_name:
-```
-
-**Good**:
-
-```dart
-group('design', () {
-  // design tests
-});
-
-group('others', () {
-  // other tests
-});
-```
-
-**Bad**:
-
-```dart
-group('Design', () {
-  // should be lowercase
-});
-
-group('random_name', () {
-  // should follow conventions
-});
-```
-
-### 38. missing_test_group
-
-Test files phải declare tất cả required groups.
-
-**Parameters**:
-- `required_groups` (List<String>, default: ["design", "others"]): Danh sách các groups bắt buộc
-
-**QuickFix**: Tự động thêm missing test groups
-
-```yaml
-- missing_test_group:
-    required_groups:
-      - "design"
-      - "others"
-```
-
-**Good**:
-
-```dart
-void main() {
-  group('design', () {
-    // design tests
-  });
-  
-  group('others', () {
-    // other tests
-  });
-}
-```
-
-**Bad**:
-
-```dart
-void main() {
-  group('design', () {
-    // design tests
-  });
-  // missing 'others' group
-}
 ```
 
 ### 39. avoid_using_enum_name_as_key

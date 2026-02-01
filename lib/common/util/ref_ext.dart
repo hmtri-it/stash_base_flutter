@@ -29,14 +29,7 @@ extension RefExt on Ref {
 
   // firebase
   FirebaseFirestoreService get firebaseFirestoreService => read(firebaseFirestoreServiceProvider);
-  FirebaseAuthService get firebaseAuthService => read(firebaseAuthServiceProvider);
   FirebaseMessagingService get firebaseMessagingService => read(firebaseMessagingServiceProvider);
-
-  // mapper
-  MessageDataMapper messageDataMapper(String conversationId) =>
-      read(messageDataMapperProvider(conversationId));
-  RemoteMessageAppNotificationMapper get remoteMessageAppNotificationMapper =>
-      read(remoteMessageAppNotificationMapperProvider);
 
   // helper
   AnalyticsHelper get analyticsHelper => read(analyticsHelperProvider);

@@ -45,7 +45,6 @@ class TestUtil {
       ),
       child: Builder(
         builder: (context) {
-          AppDimen.current = AppDimen.init();
           AppColors.current = AppColors.of(context);
 
           return MaterialApp.router(
@@ -113,7 +112,6 @@ class TestUtil {
         maxScaleFactor: isTextScaling ? Constant.appMaxTextScaleFactor : 1,
         child: Builder(
           builder: (context) {
-            AppDimen.current = AppDimen.init();
             AppColors.current = AppColors.of(context);
 
             return wrapper;

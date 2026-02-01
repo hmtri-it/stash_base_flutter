@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:device_preview_plus/device_preview_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -15,23 +14,10 @@ class MyApp extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    useEffect(() {
-      ref.listenManual(
-        isDarkModeProvider,
-        (previous, next) {
-          AppThemes.currentAppThemeType = next ? AppThemeType.dark : AppThemeType.light;
-        },
-        fireImmediately: true,
-      );
-
-      return null;
-    }, const []);
-
     final appRouter = ref.watch(appRouterProvider);
 
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
-        final isDarkTheme = ref.watch(isDarkModeProvider);
         final languageCode = ref.watch(languageCodeProvider);
 
         return DevicePreview(
@@ -57,7 +43,7 @@ class MyApp extends HookConsumerWidget {
             routeInformationParser: appRouter.defaultRouteParser(),
             title: Constant.materialAppTitle,
             color: Constant.taskMenuMaterialAppColor,
-            themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light,
+            themeMode: ThemeMode.light,
             theme: lightTheme,
             darkTheme: darkTheme,
             debugShowCheckedModeBanner: kDebugMode,

@@ -34,21 +34,10 @@ custom_lint:
         - "test/**/*.dart"
         - "integration_test/*.dart"
         - "integration_test/**/*.dart"
-    - incorrect_todo_comment:
     - prefer_is_empty_string:
     - prefer_is_not_empty_string:
     - avoid_unnecessary_async_function:
     - prefer_async_await:
-    - prefer_lower_case_test_description:
-      test_methods:
-        - method_name: "test"
-          param_name: "description"
-        - method_name: "stateNotifierTest"
-          param_name: "description"
-        - method_name: "testWidgets"
-          param_name: "description"
-        - method_name: "testGoldens"
-          param_name: "description"
     - avoid_hard_coded_colors:
       excludes:
         - "test/*.dart"
@@ -73,7 +62,6 @@ custom_lint:
         - "lib/src/navigation/routes/app_router.dart"
         - "lib/ui/base/*.dart"
         - "lib/src/ui/base/*.dart"
-    - missing_expanded_or_flexible: false
     - prefer_common_widgets:
       excludes:
         - "test/*.dart"
@@ -109,23 +97,12 @@ custom_lint:
         - "integration_test/*.dart"
         - "integration_test/**/*.dart"
     - avoid_using_datetime_now:
-    - avoid_using_if_else_with_enums:
-      include_conditional_expression: false
-      excludes:
-        - "test/*.dart"
-        - "test/**/*.dart"
-        - "integration_test/*.dart"
-        - "integration_test/**/*.dart"
-    - avoid_nested_conditions:
-      - acceptable_level: 3
-    - missing_log_in_catch_block:
     - util_functions_must_be_static:
     - missing_run_catching:
       starts_with_patterns_excludes:
         - "ref.nav."
         - "ref.update"
         - "ref.permissionHelper"
-        - "ref.remoteMessageAppNotificationMapper"
         - "ref.localPushNotificationHelper"
       excludes:
         - lib/ui/shared/shared_view_model.dart
@@ -165,26 +142,9 @@ custom_lint:
       excludes:
         - "lib/ui/component/ui_kit/decoration/*.dart"
       test_folder: "test/widget_test"
-    - invalid_test_group_name:
-      valid_group_names:
-        - "others"
-      includes:
-        - "test/widget_test/*.dart"
-        - "test/widget_test/**/*.dart"
-      excludes:
-        - "test/unit_test/*.dart"
-        - "test/unit_test/**/*.dart"
-    - empty_test_group:
-      includes:
-        - "test/**/*.dart"
     - incorrect_golden_image_name:
     - avoid_using_datetime_now:
     - avoid_using_enum_name_as_key:
-    - missing_test_group:
-      required_groups:
-        - "others"
-      includes:
-        - "test/widget_test/**/*.dart"
 linter:
   rules:
     - always_declare_return_types

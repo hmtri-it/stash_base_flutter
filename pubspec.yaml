@@ -1,7 +1,7 @@
 name: nalsflutter
 description: A new Flutter project.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
-version: 1.0.0+1
+version: 1.6.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -10,24 +10,19 @@ dependencies:
   app_links: 6.4.0
   # artemis: 7.12.0-beta.1
   async: 2.13.0
-  auto_route: 10.1.0
+  auto_route: 10.3.0
   cached_network_image: 3.4.1
-  chatview:
-    git:
-      url: https://github.com/minhnt3/flutter_chatview.git
-      ref: main
   clock: 1.1.2
   cloud_firestore: 5.6.9
-  connectivity_plus: 6.1.4
+  connectivity_plus: 7.0.0
   dartx: 1.2.0
-  decimal: 3.2.1
+  decimal: 3.2.4
   device_info_plus: 11.4.0
   device_preview_plus: 2.4.2
   dio: 5.8.0+1
   # dio_cookie_manager: 3.1.0
   encrypted_shared_preferences: 3.0.1
   firebase_analytics: 11.5.0
-  firebase_auth: 5.6.0
   firebase_core: 3.14.0
   firebase_crashlytics: 4.3.7
   firebase_messaging: 15.2.7
@@ -35,6 +30,7 @@ dependencies:
     sdk: flutter
   flutter_cache_manager: 3.4.1
   flutter_hooks: 0.21.2
+  flutter_image_compress: 2.4.0
   flutter_linkify: 6.0.0
   flutter_local_notifications: 19.2.1
   flutter_localizations:
@@ -45,18 +41,15 @@ dependencies:
   flutter_udid: 4.0.0
   #   url_launcher: 6.3.1
   focus_detector_v2: 3.1.0+1
-  freezed_annotation: 3.0.0
+  freezed_annotation: 3.1.0
   # geolocator: 10.1.0
   # get_it: 7.6.0
   # gql: 0.14.0
   # gql_dio_link: 0.3.0
   # graphql_flutter: 5.1.2
   hooks_riverpod: 2.6.1
-  infinite_scroll_pagination: 5.0.0
-  injectable: 2.5.0
+  injectable: 2.5.1
   intl: 0.20.2
-  isar_community: 3.3.0-dev.1
-  isar_community_flutter_libs: 3.3.0-dev.1
   json_annotation: 4.9.0
   mime: 2.0.0
   package_info_plus: 8.3.0
@@ -64,8 +57,8 @@ dependencies:
   popup_menu: 2.1.0
   rxdart: 0.28.0
 dev_dependencies:
-  auto_route_generator: 10.2.3
-  build_runner: 2.4.15
+  auto_route_generator: 10.2.6
+  build_runner: 2.7.0
   custom_lint: 0.8.0
   # dart_code_metrics: 5.7.6
   flutter_driver:
@@ -74,21 +67,19 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
-  freezed: 3.0.6
+  freezed: 3.2.3
   golden_toolkit: 0.15.0
-  injectable_generator: 2.7.0
+  injectable_generator: 2.8.1
   integration_test:
     sdk: flutter
-  intl_utils: 2.8.10
-  isar_community_generator: 3.3.0-dev.1
-  json_serializable: 6.9.5
+  intl_utils: 2.8.11
+  json_serializable: 6.11.1
   mocktail: 1.0.4
   mocktail_image_network: 1.2.0
   nock: 1.2.3
   state_notifier_test: 0.0.10
   super_lint:
     path: super_lint
-
 flutter:
   uses-material-design: true
   generate: true

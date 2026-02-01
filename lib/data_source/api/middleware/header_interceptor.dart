@@ -25,6 +25,6 @@ class HeaderInterceptor extends BaseInterceptor {
   }
 
   String userAgentClientHintsHeader() {
-    return '${deviceHelper.operatingSystem} - ${packageHelper.versionName}(${packageHelper.versionCode})';
+    return '${deviceHelper.operatingSystem}_${packageHelper.versionName}';
   }
 }
