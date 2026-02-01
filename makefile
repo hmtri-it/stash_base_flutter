@@ -6,8 +6,10 @@ pg:
 	cd super_lint/example && flutter pub get
 
 ln:
-	flutter gen-l10n
-	make sort_arb
+	dart run slang
+
+lnw:
+	dart run slang watch
 
 check_page_routes:
 	dart run $(DART_TOOLS_PATH)/check_page_routes.dart $(if $(skip_error),--skip-error,)

@@ -15,8 +15,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 import 'index.dart';
 
-Future<void> main() async {
-  l10n = await AppString.delegate.load(TestConfig.defaultLocale);
+void main() {
+  LocaleSettings.setLocaleRawSync(TestConfig.defaultLocale.languageCode);
   AppColors.current = AppColors.defaultAppColor;
   AppThemes.currentAppThemeType = AppThemeType.light;
 
@@ -31,7 +31,6 @@ Future<void> main() async {
       AppFirebaseAuthException(kind: AppFirebaseAuthExceptionKind.invalidEmail),
     );
     registerFallbackValue(const PageRouteInfo(''));
-    registerFallbackValue(_FakeCommonPopup());
     registerFallbackValue(const RemoteMessage());
     registerFallbackValue(DioException(requestOptions: RequestOptions()));
     registerFallbackValue(RestMethod.get);
@@ -49,7 +48,6 @@ Future<void> main() async {
     when(() => ref.read(appDatabaseProvider)).thenReturn(appDatabase);
     when(() => ref.read(appApiServiceProvider)).thenReturn(appApiService);
     when(() => ref.read(firebaseFirestoreServiceProvider)).thenReturn(firebaseFirestoreService);
-    when(() => ref.firebaseMessagingService).thenReturn(firebaseMessagingService);
     when(() => ref.read(firebaseMessagingServiceProvider)).thenReturn(firebaseMessagingService);
     when(() => ref.read(analyticsHelperProvider)).thenReturn(analyticsHelper);
     when(() => ref.read(connectivityHelperProvider)).thenReturn(connectivityHelper);
@@ -76,8 +74,6 @@ Future<void> main() async {
 }
 
 // Fakes
-class _FakeCommonPopup extends Fake implements CommonPopup {}
-
 class _FakeNormalEvent extends Fake implements NormalEvent {}
 
 class _FakeScreenViewEvent extends Fake implements ScreenViewEvent {}

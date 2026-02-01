@@ -18,9 +18,9 @@ Paging implementation consists of three layers:
                │
                ↓
 ┌─────────────────────────────────────────┐
-│        LoadMoreExecutor Layer            │
-│  - LoadMoreExecutor                      │
-│  - LoadMoreParams                        │
+│        PagingExecutor Layer              │
+│  - PagingExecutor                        │
+│  - PagingParams                          │
 └──────────────┬──────────────────────────┘
                │
                ↓
@@ -92,75 +92,78 @@ Future<PagingDataResponse<ApiJobData>?> getJobs({
 }
 ```
 
-## 2. LoadMoreExecutor Layer
+## 2. PagingExecutor Layer
 
 ### File Location
 
 ```
 lib/data_source/api/paging/
 ├── base/
-│   └── load_more_executor.dart      # Base class (don't modify)
-├── load_more_users_executor.dart    # Example
-└── load_more_{entity}_executor.dart # Create new executor
+│   └── load_more_executor.dart               # Base class (don't modify)
+├── get_users_paging_executor.dart            # Example (method specific)
+└── {method_name}_paging_executor.dart        # One executor per API method
 ```
 
 ### Structure
 
-Each paging feature needs 2 classes:
+Each paging feature needs two classes inside `{method_name}_paging_executor.dart`:
 
-1. **LoadMoreParams** - Parameters for paging (filters, sort...)
-2. **LoadMoreExecutor** - Executor to execute paging logic
+1. **`{MethodName}PagingParams`** – Extends `PagingParams`, holds filter/sort params.
+2. **`{MethodName}PagingExecutor`** – Extends `PagingExecutor<T, Params>`, calls the API.
 
 ### Template
 
 ```dart
-// lib/data_source/api/paging/load_more_{entity}_executor.dart
+// lib/data_source/api/paging/get_companies_paging_executor.dart
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../index.dart';
 
-// Provider
-final loadMore{Entity}ExecutorProvider = Provider<LoadMore{Entity}Executor>(
-  (ref) => getIt.get<LoadMore{Entity}Executor>(),
+final getCompaniesPagingExecutorProvider = Provider<GetCompaniesPagingExecutor>(
+  (ref) => getIt.get<GetCompaniesPagingExecutor>(),
 );
 
-// Params class
-class LoadMore{Entity}Params extends LoadMoreParams {
-  LoadMore{Entity}Params({
-    // Add filter parameters here
-    this.category,
-    this.sortBy,
+class GetCompaniesPagingParams extends PagingParams {
+  GetCompaniesPagingParams({
+    this.q,
+    this.status,
+    this.sort,
+    this.order,
   });
 
-  final String? category;
-  final SortBy? sortBy;
+  final String? q;
+  final String? status;
+  final String? sort;
+  final String? order;
 }
 
-// Executor class
 @Injectable()
-class LoadMore{Entity}Executor extends LoadMoreExecutor<Api{Entity}Data, LoadMore{Entity}Params> {
-  LoadMore{Entity}Executor(this.appApiService);
+class GetCompaniesPagingExecutor
+    extends PagingExecutor<Company, GetCompaniesPagingParams> {
+  GetCompaniesPagingExecutor(this.appApiService);
 
   final AppApiService appApiService;
 
   @protected
   @override
-  Future<PagedList<Api{Entity}Data>> action({
+  Future<PagedList<Company>> action({
     required int page,
     required int limit,
-    required LoadMore{Entity}Params? params,
+    required GetCompaniesPagingParams? params,
   }) async {
-    final response = await appApiService.get{Entity}s(
+    final response = await appApiService.getCompanies(
       page: page,
-      limit: limit,
-      category: params?.category,
-      sortBy: params?.sortBy,
+      perPage: limit,
+      q: params?.q,
+      status: params?.status,
+      sort: params?.sort,
+      order: params?.order,
     );
 
     return PagedList(
-      data: response?.results ?? [],
+      data: response?.results ?? const <Company>[],
       next: response?.next,
       total: response?.total,
     );
@@ -171,32 +174,30 @@ class LoadMore{Entity}Executor extends LoadMoreExecutor<Api{Entity}Data, LoadMor
 ### Example: Simple Executor (No Params)
 
 ```dart
-// lib/data_source/api/paging/load_more_users_executor.dart
-final loadMoreUsersExecutorProvider = Provider<LoadMoreUsersExecutor>(
-  (ref) => getIt.get<LoadMoreUsersExecutor>(),
+final getUsersPagingExecutorProvider = Provider<GetUsersPagingExecutor>(
+  (ref) => getIt.get<GetUsersPagingExecutor>(),
 );
 
-// Empty params - no filters
-class LoadMoreUsersParams extends LoadMoreParams {
-  LoadMoreUsersParams();
+class GetUsersPagingParams extends PagingParams {
+  GetUsersPagingParams();
 }
 
 @Injectable()
-class LoadMoreUsersExecutor extends LoadMoreExecutor<ApiUserData, LoadMoreUsersParams> {
-  LoadMoreUsersExecutor(this.appApiService);
+class GetUsersPagingExecutor extends PagingExecutor<UserResource, GetUsersPagingParams> {
+  GetUsersPagingExecutor(this.appApiService);
 
   final AppApiService appApiService;
 
   @protected
   @override
-  Future<PagedList<ApiUserData>> action({
+  Future<PagedList<UserResource>> action({
     required int page,
     required int limit,
-    required LoadMoreUsersParams? params,
+    required GetUsersPagingParams? params,
   }) async {
-    final response = await appApiService.getUsers(page: page, limit: limit);
+    final response = await appApiService.getUsers(page: page, perPage: limit);
 
-    return PagedList(data: response?.results ?? [], next: response?.next);
+    return PagedList(data: response?.results ?? const <UserResource>[], next: response?.next);
   }
 }
 ```
@@ -303,9 +304,9 @@ class {PageName}ViewModel extends BaseViewModel<{PageName}State> {
         data = data.copyWith(load{Entity}sException: null);
 
         // Execute load more
-        final output = await _ref.read(loadMore{Entity}ExecutorProvider).execute(
+        final output = await _ref.read(get{Entity}sPagingExecutorProvider).execute(
           isInitialLoad: isInitialLoad,
-          params: LoadMore{Entity}Params(
+          params: Get{Entity}sPagingParams(
             category: category,
             sortBy: sortBy,
           ),
@@ -343,9 +344,9 @@ Future<void> _get{Entity}s({
       );
 
       // Execute load more
-      final output = await _ref.read(loadMore{Entity}ExecutorProvider).execute(
+      final output = await _ref.read(get{Entity}sPagingExecutorProvider).execute(
         isInitialLoad: isInitialLoad,
-        params: LoadMore{Entity}Params(
+        params: Get{Entity}sPagingParams(
           category: category,
           sortBy: sortBy,
         ),
@@ -839,13 +840,13 @@ return RefreshIndicator(
 - [ ] Set `successResponseDecoderType: SuccessResponseDecoderType.paging`
 - [ ] Decoder returns correct model type
 
-### LoadMoreExecutor Layer
-- [ ] Create `LoadMore{Entity}Params` extends `LoadMoreParams`
-- [ ] Create `LoadMore{Entity}Executor` extends `LoadMoreExecutor<T, P>`
+### PagingExecutor Layer
+- [ ] Create `{MethodName}PagingParams` extends `PagingParams`
+- [ ] Create `{MethodName}PagingExecutor` extends `PagingExecutor<T, P>`
 - [ ] Implement `action()` method calling API service
 - [ ] Return `PagedList` with `data`, `next`, `total`
 - [ ] Add `@Injectable()` annotation
-- [ ] Create provider `loadMore{Entity}ExecutorProvider`
+- [ ] Create provider `{methodName}PagingExecutorProvider`
 
 ### State
 - [ ] Add `LoadMoreOutput<ApiEntityData> {entities}`

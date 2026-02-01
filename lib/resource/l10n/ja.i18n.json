@@ -1,5 +1,4 @@
 {
-  "@@locale": "ja",
   "add": "追加",
   "addNewMembers": "新しいメンバーを追加",
   "allUsers": "すべてのユーザー",
@@ -41,7 +40,7 @@
   "settings": "設定",
   "timeoutException": "タイムアウトエラー",
   "tokenExpired": "トークンの有効期限が切れています",
-  "unknownException": "不明なエラー（{errorCode}）",
+  "unknownException": "不明なエラー（$errorCode）",
   "userDoesNotExist": "ユーザーが存在しません",
   "usernameAlreadyInUse": "ユーザー名は既に使用されています",
   "you": "（あなた）",

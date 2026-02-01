@@ -30,16 +30,6 @@ class AppPreferences {
   static const keyUserId = 'userId';
   static const keyIsLoggedIn = 'isLoggedIn';
 
-  // keys should not be removed when logout
-  static const keyLanguageCode = 'languageCode';
-
-  Future<bool> saveLanguageCode(String languageCode) {
-    return _sharedPreference.setString(keyLanguageCode, languageCode);
-  }
-
-  String get languageCode =>
-      _sharedPreference.getString(keyLanguageCode) ?? LanguageCode.defaultValue.localeCode;
-
   Future<void> saveAccessToken(String token) async {
     await _encryptedSharedPreferences.setString(
       keyAccessToken,

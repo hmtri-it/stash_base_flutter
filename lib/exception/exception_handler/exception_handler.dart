@@ -17,60 +17,62 @@ class ExceptionHandler {
 
   Future<void> handleException(AppException appException) async {
     if (appException.recordError) {
-      await _ref.crashlyticsHelper.recordError(
-        exception: appException,
-        stack: StackTrace.current,
-        reason: appException.message,
-      );
+      await _ref.read(crashlyticsHelperProvider).recordError(
+            exception: appException,
+            stack: StackTrace.current,
+            reason: appException.message,
+          );
     }
 
     Log.e('handleException: $appException');
 
     switch (appException.action) {
       case AppExceptionAction.showSnackBar:
-        _ref.nav.showSnackBar(CommonSnackBar.error(message: appException.message));
+        _ref
+            .read(appNavigatorProvider)
+            .showSnackBar(CommonSnackBar.error(message: appException.message));
         break;
       case AppExceptionAction.showDialog:
-        await _ref.nav.showDialog(
-          ErrorDialog.error(message: appException.message),
-        );
+        await _ref.read(appNavigatorProvider).showDialog(
+              ErrorDialog.error(message: appException.message),
+            );
         break;
       case AppExceptionAction.showDialogWithRetry:
-        await _ref.nav.showDialog(
-          ErrorDialog.errorWithRetry(
-            message: appException.message,
-            onRetryPressed: () async {
-              await appException.onRetry?.call();
-            },
-          ),
-        );
+        await _ref.read(appNavigatorProvider).showDialog(
+              ErrorDialog.errorWithRetry(
+                message: appException.message,
+                onRetryPressed: () async {
+                  await appException.onRetry?.call();
+                },
+              ),
+            );
         break;
       case AppExceptionAction.showForceLogoutDialog:
-        await _ref.nav.showDialog(
-          ErrorDialog.error(message: appException.message),
-        );
+        await _ref.read(appNavigatorProvider).showDialog(
+              ErrorDialog.error(message: appException.message),
+            );
         try {
-          await _ref.sharedViewModel.forceLogout();
+          await _ref.read(sharedViewModelProvider).forceLogout();
         } catch (e) {
           Log.e('force logout error: $e');
-          await _ref.nav.replaceAll([const LoginRoute()]);
+          await _ref.read(appNavigatorProvider).replaceAll([const LoginRoute()]);
         }
         break;
       case AppExceptionAction.showNonCancelableDialog:
-        await _ref.nav.showDialog(
-          ErrorDialog.error(message: appException.message),
-          barrierDismissible: false,
-          canPop: false,
-        );
+        await _ref.read(appNavigatorProvider).showDialog(
+              ErrorDialog.error(message: appException.message),
+              barrierDismissible: false,
+              canPop: false,
+            );
         break;
       case AppExceptionAction.showMaintenanceDialog:
-        await _ref.nav.showDialog(
-          MaintenanceModeDialog(
-            message: appException.message,
-          ),
-          barrierDismissible: false,
-          canPop: false,
-        );
+        await _ref.read(appNavigatorProvider).showDialog(
+              MaintenanceModeDialog(
+                message: appException.message,
+              ),
+              barrierDismissible: false,
+              canPop: false,
+            );
         break;
       case AppExceptionAction.doNothing:
         break;

@@ -39,6 +39,8 @@ class TestUtil {
   }) {
     AppThemes.currentAppThemeType = isDarkMode ? AppThemeType.dark : AppThemeType.light;
 
+    LocaleSettings.setLocaleRawSync(locale.languageCode);
+
     return MediaQuery(
       data: const MediaQueryData(
         size: Size(Constant.designDeviceWidth, Constant.designDeviceHeight),
@@ -47,38 +49,39 @@ class TestUtil {
         builder: (context) {
           AppColors.current = AppColors.of(context);
 
-          return MaterialApp.router(
-            builder: (context, child) {
-              final widget = MediaQuery.withNoTextScaling(
-                child: child ?? const SizedBox.shrink(),
-              );
+          return TranslationProvider(
+            child: MaterialApp.router(
+              builder: (context, child) {
+                final widget = MediaQuery.withNoTextScaling(
+                  child: child ?? const SizedBox.shrink(),
+                );
 
-              return widget;
-            },
-            routerDelegate: appRouter.delegate(
-              deepLinkBuilder: (deepLink) {
-                return DeepLink([initialRoute]);
+                return widget;
               },
+              routerDelegate: appRouter.delegate(
+                deepLinkBuilder: (deepLink) {
+                  return DeepLink([initialRoute]);
+                },
+              ),
+              routeInformationParser: appRouter.defaultRouteParser(),
+              title: Constant.materialAppTitle,
+              color: Constant.taskMenuMaterialAppColor,
+              themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+              theme: lightTheme,
+              darkTheme: darkTheme,
+              debugShowCheckedModeBanner: false,
+              localeResolutionCallback: (Locale? l, Iterable<Locale> supportedLocales) =>
+                  supportedLocales.contains(l) ? l : locale,
+              locale: locale,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              localizationsDelegates: [
+                if (TestConfig.additionalLocalizationsDelegate != null)
+                  ...TestConfig.additionalLocalizationsDelegate!,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
             ),
-            routeInformationParser: appRouter.defaultRouteParser(),
-            title: Constant.materialAppTitle,
-            color: Constant.taskMenuMaterialAppColor,
-            themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-            theme: lightTheme,
-            darkTheme: darkTheme,
-            debugShowCheckedModeBanner: false,
-            localeResolutionCallback: (Locale? l, Iterable<Locale> supportedLocales) =>
-                supportedLocales.contains(l) ? l : locale,
-            locale: locale,
-            supportedLocales: AppString.supportedLocales,
-            localizationsDelegates: [
-              if (TestConfig.additionalLocalizationsDelegate != null)
-                ...TestConfig.additionalLocalizationsDelegate!,
-              AppString.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
           );
         },
       ),
@@ -94,12 +97,13 @@ class TestUtil {
   }) {
     AppThemes.currentAppThemeType = isDarkMode ? AppThemeType.dark : AppThemeType.light;
 
+    LocaleSettings.setLocaleRawSync(locale.languageCode);
+
     return materialAppWrapper(
       platform: TestConfig.targetPlatform,
       localizations: [
         if (TestConfig.additionalLocalizationsDelegate != null)
           ...TestConfig.additionalLocalizationsDelegate!,
-        AppString.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

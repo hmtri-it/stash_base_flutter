@@ -30,16 +30,17 @@ class MainViewModel extends BaseViewModel<MainState> {
   }
 
   Future<void> initLocalPushNotification() async {
-    await _ref.localPushNotificationHelper.init((_) async {});
+    await _ref.read(localPushNotificationHelperProvider).init((_) async {});
   }
 
   Future<void> requestPermissions() {
-    return _ref.permissionHelper.requestNotificationPermission();
+    return _ref.read(permissionHelperProvider).requestNotificationPermission();
   }
 
   void listenOnDeviceTokenRefresh() {
     onTokenRefreshSubscription?.cancel();
-    onTokenRefreshSubscription = _ref.firebaseMessagingService.onTokenRefresh.listen((event) async {
+    onTokenRefreshSubscription =
+        _ref.read(firebaseMessagingServiceProvider).onTokenRefresh.listen((event) async {
       if (event.isNotEmpty) {
         // post to server
       }
@@ -49,15 +50,15 @@ class MainViewModel extends BaseViewModel<MainState> {
   void listenOnMessageOpenedApp() {
     onMessageOpenedAppSubscription?.cancel();
     onMessageOpenedAppSubscription =
-        _ref.firebaseMessagingService.onMessageOpenedApp.listen((_) async {
-      await _ref.localPushNotificationHelper.cancelAll();
+        _ref.read(firebaseMessagingServiceProvider).onMessageOpenedApp.listen((_) async {
+      await _ref.read(localPushNotificationHelperProvider).cancelAll();
     });
   }
 
   Future<void> getInitialMessage() async {
     await runCatching(
       action: () async {
-        await _ref.firebaseMessagingService.initialMessage;
+        await _ref.read(firebaseMessagingServiceProvider).initialMessage;
       },
       handleErrorWhen: (_) => false,
       handleLoading: false,

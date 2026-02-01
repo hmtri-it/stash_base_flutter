@@ -32,21 +32,21 @@ class LoginViewModel extends BaseViewModel<LoginState> {
     await runCatching(
       action: () async {
         final email = data.email.trim();
-        final response = await _ref.appApiService.login(
-          email: email,
-          password: data.password,
-        );
+        final response = await _ref.read(appApiServiceProvider).login(
+              email: email,
+              password: data.password,
+            );
 
-        final deviceToken = await _ref.sharedViewModel.deviceToken;
+        final deviceToken = await _ref.read(sharedViewModelProvider).deviceToken;
         Log.d('deviceToken: $deviceToken'.hardcoded);
 
         await Future.wait([
-          _ref.appPreferences.saveAccessToken(response.accessToken),
-          _ref.appPreferences.saveRefreshToken(response.refreshToken),
-          _ref.appPreferences.saveIsLoggedIn(true),
+          _ref.read(appPreferencesProvider).saveAccessToken(response.accessToken),
+          _ref.read(appPreferencesProvider).saveRefreshToken(response.refreshToken),
+          _ref.read(appPreferencesProvider).saveIsLoggedIn(true),
         ]);
 
-        await _ref.nav.replaceAll([MainRoute()]);
+        await _ref.read(appNavigatorProvider).replaceAll([MainRoute()]);
       },
       handleErrorWhen: (_) => false,
       doOnError: (e) async {

@@ -88,7 +88,9 @@ class LoginPage extends BasePage<LoginState,
                     onChanged: (password) => ref.read(provider.notifier).setPassword(password),
                     keyboardType: TextInputType.visiblePassword,
                     onEyeIconPressed: (obscureText) {
-                      ref.analyticsHelper._logEyeIconClickEvent(obscureText: obscureText);
+                      ref
+                          .read(analyticsHelperProvider)
+                          ._logEyeIconClickEvent(obscureText: obscureText);
                     },
                   ),
                   Consumer(
@@ -117,7 +119,7 @@ class LoginPage extends BasePage<LoginState,
                       return ElevatedButton(
                         onPressed: isLoginButtonEnabled
                             ? () {
-                                ref.analyticsHelper._logLoginButtonClickEvent();
+                                ref.read(analyticsHelperProvider)._logLoginButtonClickEvent();
                                 ref.read(provider.notifier).login();
                               }
                             : null,

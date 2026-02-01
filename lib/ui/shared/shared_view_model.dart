@@ -13,7 +13,7 @@ class SharedViewModel {
 
   Future<String> get deviceToken async {
     try {
-      final deviceToken = await _ref.firebaseMessagingService.deviceToken;
+      final deviceToken = await _ref.read(firebaseMessagingServiceProvider).deviceToken;
 
       return deviceToken ?? '';
     } catch (e) {
@@ -21,15 +21,15 @@ class SharedViewModel {
       return '';
     }
   }
-  
+
   Future<void> forceLogout() async {
     // ignore: avoid_try_catch_in_shared_view_model
     try {
-      await _ref.appPreferences.clearCurrentUserData();
+      await _ref.read(appPreferencesProvider).clearCurrentUserData();
     } catch (e) {
       Log.e('force logout error: $e', errorObject: e);
     } finally {
-      await _ref.nav.replaceAll([const LoginRoute()]);
+      await _ref.read(appNavigatorProvider).replaceAll([const LoginRoute()]);
     }
   }
 }

@@ -18,7 +18,7 @@ class MyProfileViewModel extends BaseViewModel<MyProfileState> {
   Future<void> getMe() {
     return runCatching(
       action: () async {
-        final userData = await _ref.appApiService.getMe();
+        final userData = await _ref.read(appApiServiceProvider).getMe();
         data = data.copyWith(userData: userData);
       },
     );
@@ -27,9 +27,9 @@ class MyProfileViewModel extends BaseViewModel<MyProfileState> {
   Future<void> logout() {
     return runCatching(
       action: () async {
-        await _ref.appApiService.logout();
+        await _ref.read(appApiServiceProvider).logout();
       },
-      doOnCompleted: () async => await _ref.sharedViewModel.forceLogout(),
+      doOnCompleted: () async => await _ref.read(sharedViewModelProvider).forceLogout(),
       handleErrorWhen: (_) => false,
     );
   }
@@ -37,9 +37,9 @@ class MyProfileViewModel extends BaseViewModel<MyProfileState> {
   Future<void> deleteAccount() async {
     return runCatching(
       action: () async {
-        await _ref.appApiService.deleteAccount();
+        await _ref.read(appApiServiceProvider).deleteAccount();
       },
-      doOnCompleted: () async => await _ref.sharedViewModel.forceLogout(),
+      doOnCompleted: () async => await _ref.read(sharedViewModelProvider).forceLogout(),
       handleErrorWhen: (_) => false,
     );
   }

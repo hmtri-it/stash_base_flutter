@@ -55,6 +55,9 @@ CommonText(
 #### 4. Strings - Use `slang` package for localization
 
 - Use t.<group>.<key> for strings
+- `t` is already declared, just use it. Do not declare it again like `final t = Translations.of(context);`
+- group name should be the same as the screen name in camelCase
+- key name should be in camelCase
 
 ```dart
 // GOOD - Localized strings
@@ -127,7 +130,19 @@ Scaffold(
 - In UI code, use t.<group>.<key> for strings.
 - Some special strings that are not declared in the `.i18n.json` file — such as 'yyyy-MM-dd', '*', and others — should be declared in the lib/common/constant.dart file.
 
-#### 8. Other Rules
+#### 8. Avoid deprecated APIs
+
+- 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss.
+
+```
+// BAD
+const Color(0xFF6A6565).withOpacity(0.1) // deprecated
+
+// GOOD
+const Color(0xFF6A6565).withValues(alpha: 0.1)
+```
+
+#### 9. Other Rules
 
 - Keep helper widgets that belong to a page in the same file as private classes (prefix with `_`). Only move a widget to `lib/ui/component` when it is reused in multiple pages or becomes generic.
 
@@ -143,7 +158,7 @@ Scaffold(
 
 - For input components like TextField, prioritize creating fields in the state and managing them in the ViewModel instead of using controllers directly in the Page
 
-#### 9. Generate code from Figma
+#### 10. Generate code from Figma Rules
 
 - Search all images from design and check assets/images folder:
    - If matching file exists: Use it with CommonImage(lib/ui/component/ui_kit/common_image.dart) for next step

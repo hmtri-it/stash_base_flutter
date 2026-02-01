@@ -49,8 +49,7 @@ class DateTimeUtil {
       return DateTime.tryParse(dateTime);
     }
 
-    final DateFormat dateFormat =
-        DateFormat(format, locale ?? LanguageCode.defaultValue.localeCode);
+    final DateFormat dateFormat = DateFormat(format, locale ?? 'ja');
     try {
       return dateFormat.parse(dateTime, utc);
     } catch (e) {

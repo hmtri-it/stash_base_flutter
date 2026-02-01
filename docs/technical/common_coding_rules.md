@@ -37,6 +37,8 @@ import '../models/user.dart';
 import './widgets/button.dart';
 ```
 
+- If there are any compile errors when importing `index.dart`, try running `make ep`.
+
 ## Security Guidelines
 
 - Never hardcode secrets or API keys

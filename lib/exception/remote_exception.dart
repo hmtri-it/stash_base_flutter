@@ -23,18 +23,18 @@ class RemoteException extends AppException {
   @override
   String get message =>
       switch (kind) {
-        RemoteExceptionKind.badCertificate => l10n.unknownException('UE-01'),
+        RemoteExceptionKind.badCertificate => l10n.unknownException(errorCode: 'UE-01'),
         RemoteExceptionKind.noInternet => l10n.noInternetException,
         RemoteExceptionKind.network => l10n.canNotConnectToHost,
         RemoteExceptionKind.userNotFound ||
         RemoteExceptionKind.otherServerDefined =>
-          generalServerMessage ?? l10n.unknownException('UE-02'),
-        RemoteExceptionKind.serverUndefined => l10n.unknownException('UE-03'),
+          generalServerMessage ?? l10n.unknownException(errorCode: 'UE-02'),
+        RemoteExceptionKind.serverUndefined => l10n.unknownException(errorCode: 'UE-03'),
         RemoteExceptionKind.timeout => l10n.timeoutException,
-        RemoteExceptionKind.cancellation => l10n.unknownException('UE-04'),
-        RemoteExceptionKind.unknown => l10n.unknownException('UE-05'),
+        RemoteExceptionKind.cancellation => l10n.unknownException(errorCode: 'UE-04'),
+        RemoteExceptionKind.unknown => l10n.unknownException(errorCode: 'UE-05'),
         RemoteExceptionKind.refreshTokenFailed => l10n.tokenExpired,
-        RemoteExceptionKind.decodeError => l10n.unknownException('UE-06'),
+        RemoteExceptionKind.decodeError => l10n.unknownException(errorCode: 'UE-06'),
         RemoteExceptionKind.serverMaintenance => l10n.maintenanceTitle,
       } +
       _apiInfo;

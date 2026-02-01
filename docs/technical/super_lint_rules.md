@@ -719,3 +719,20 @@ For implementation details, see [Custom Lint Implementation Guide](./custom_lint
   prefs.setString(keyUserId, 'value');
   ```
 
+-### 39. incorrect_i18n_group_name
+-
+- **Summary**: Enforces that each screen file only accesses its allowed i18n group. By default the allowed group is derived from the snake_case file name (e.g. `upload_file_page.dart` → `t.uploadFile.*`) plus `t.common.*`. Some files (like `login_page.dart`) use a custom mapping (`t.login.*`).
+- **Example**:
+  ```dart
+  // Correct inside login_page.dart
+  CommonText(t.login.passwordLabel);
+  CommonText(t.common.ok);
+
+  // Incorrect inside login_page.dart
+  // expect_lint: incorrect_i18n_group_name
+  CommonText(t.home.title);
+
+  // Incorrect inside upload_file_page.dart
+  // expect_lint: incorrect_i18n_group_name
+  CommonText(t.uploadFile.uploadPhoto);
+  ```

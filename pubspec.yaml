@@ -35,6 +35,7 @@ dependencies:
   flutter_local_notifications: 19.2.1
   flutter_localizations:
     sdk: flutter
+  slang: 4.12.1
   flutter_native_splash: 2.4.6
   flutter_secure_storage: 9.2.4
   flutter_svg: 2.1.0
@@ -72,9 +73,10 @@ dev_dependencies:
   injectable_generator: 2.8.1
   integration_test:
     sdk: flutter
-  intl_utils: 2.8.11
   json_serializable: 6.11.1
   mocktail: 1.0.4
+  slang_flutter: 4.12.1
+  slang_build_runner: 4.12.1
   mocktail_image_network: 1.2.0
   nock: 1.2.3
   state_notifier_test: 0.0.10

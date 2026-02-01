@@ -44,14 +44,16 @@ class CommonScrollbarWithIosStatusBarTapDetector extends HookConsumerWidget {
         return null;
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = ref.nav.isUseRootNavigator ? context : Navigator.of(context).context;
+        final ctx = ref.read(appNavigatorProvider).isUseRootNavigator
+            ? context
+            : Navigator.of(context).context;
 
         final primaryScrollController = PrimaryScrollController.maybeOf(ctx);
         if (primaryScrollController == null) return;
         final scrollPositionWithSingleContext = _FakeScrollPositionWithSingleContext(
           context: context,
           onStatusBarTap: onStatusBarTap == null
-              ? () => _onStatusBarTap(ref.nav.getCurrentRouteName())
+              ? () => _onStatusBarTap(ref.read(appNavigatorProvider).getCurrentRouteName())
               : () => onStatusBarTap?.call(),
         );
         primaryScrollController.attach(scrollPositionWithSingleContext);

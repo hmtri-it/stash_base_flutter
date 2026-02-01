@@ -12,7 +12,7 @@ class AppUncaughtException extends AppException {
   }
 
   @override
-  String get message => l10n.unknownException('UE-00');
+  String get message => l10n.unknownException(errorCode: 'UE-00');
 
   @override
   AppExceptionAction get action => AppExceptionAction.doNothing;

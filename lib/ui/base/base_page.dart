@@ -15,7 +15,6 @@ abstract class BasePage<ST extends BaseState, P extends ProviderListenable<Commo
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     AppColors.of(context);
-    l10n = AppString.of(context)!;
 
     final loadingOverlayEntry = useState<OverlayEntry?>(null);
 
@@ -75,7 +74,7 @@ abstract class BasePage<ST extends BaseState, P extends ProviderListenable<Commo
 
   // ignore: prefer_named_parameters
   void onVisibilityChanged(WidgetRef ref) {
-    ref.analyticsHelper.logScreenView(screenViewEvent);
+    ref.read(analyticsHelperProvider).logScreenView(screenViewEvent);
   }
 
   Widget buildPageLoading() => const CommonProgressIndicator();

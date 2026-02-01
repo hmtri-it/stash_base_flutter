@@ -21,7 +21,7 @@ class AppFirebaseAuthException extends AppException {
         AppFirebaseAuthExceptionKind.invalidLoginCredentials => l10n.invalidLoginCredentials,
         AppFirebaseAuthExceptionKind.usernameAlreadyInUse => l10n.usernameAlreadyInUse,
         AppFirebaseAuthExceptionKind.requiresRecentLogin => l10n.requiresRecentLogin,
-        AppFirebaseAuthExceptionKind.unknown => l10n.unknownException('FBA-001'),
+        AppFirebaseAuthExceptionKind.unknown => l10n.unknownException(errorCode: 'FBA-001'),
       };
 
   @override
