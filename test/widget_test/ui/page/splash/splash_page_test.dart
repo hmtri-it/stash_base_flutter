@@ -16,7 +16,7 @@ class MockSplashViewModel extends StateNotifier<CommonState<SplashState>>
 
 void main() {
   group(
-    'others',
+    'SplashPage',
     () {
       testGoldens(
         'default state',

@@ -9,56 +9,83 @@ import '../../../../common/index.dart';
 class MockMyProfileViewModel extends StateNotifier<CommonState<MyProfileState>>
     with Mock
     implements MyProfileViewModel {
-  MockMyProfileViewModel(super.state);
+  MockMyProfileViewModel(super.state) {
+    when(() => getMe()).thenAnswer((_) async {});
+  }
 }
 
 void main() {
-  group('others', () {
-    testGoldens(
-      'when current user is not vip member',
-      (tester) async {
-        await tester.testWidget(
-          filename: 'my_profile_page/when current user is not vip member',
-          widget: const MyProfilePage(),
-          overrides: [
-            myProfileViewModelProvider.overrideWith(
-              (_) => MockMyProfileViewModel(
-                const CommonState(
-                  data: MyProfileState(),
+  group(
+    'MyProfilePage',
+    () {
+      testGoldens(
+        'when userData has email',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'my_profile_page/when userData has email',
+            widget: const MyProfilePage(),
+            overrides: [
+              myProfileViewModelProvider.overrideWith(
+                (ref) => MockMyProfileViewModel(
+                  const CommonState(
+                    data: MyProfileState(
+                      userData: UserData(
+                        email: 'user@example.jp',
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            currentUserProvider.overrideWith((ref) => const FirebaseUserData(
-                  id: '1',
-                  email: 'ntminhdn@gmail.com',
-                )),
-          ],
-        );
-      },
-    );
+            ],
+          );
+        },
+      );
 
-    testGoldens(
-      'when current user is vip member',
-      (tester) async {
-        await tester.testWidget(
-          filename: 'my_profile_page/when current user is vip member',
-          widget: const MyProfilePage(),
-          overrides: [
-            myProfileViewModelProvider.overrideWith(
-              (_) => MockMyProfileViewModel(
-                const CommonState(
-                  data: MyProfileState(),
+      testGoldens(
+        'when email is empty',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'my_profile_page/when email is empty',
+            widget: const MyProfilePage(),
+            overrides: [
+              myProfileViewModelProvider.overrideWith(
+                (ref) => MockMyProfileViewModel(
+                  const CommonState(
+                    data: MyProfileState(
+                      userData: UserData(
+                        email: '',
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            currentUserProvider.overrideWith((ref) => const FirebaseUserData(
-                  id: '1',
-                  email: 'ntminhdnlonglonglonglonglong@gmail.com',
-                  isVip: true,
-                )),
-          ],
-        );
-      },
-    );
-  });
+            ],
+          );
+        },
+      );
+
+      testGoldens(
+        'when email is long',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'my_profile_page/when email is long',
+            widget: const MyProfilePage(),
+            overrides: [
+              myProfileViewModelProvider.overrideWith(
+                (ref) => MockMyProfileViewModel(
+                  const CommonState(
+                    data: MyProfileState(
+                      userData: UserData(
+                        email: 'very.long.email.address.for.testing.overflow@example.co.jp',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }

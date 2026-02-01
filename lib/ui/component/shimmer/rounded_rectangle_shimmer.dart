@@ -2,7 +2,6 @@
 // ignore_for_file: avoid_hard_coded_colors
 import 'package:flutter/material.dart';
 
-
 class RoundedRectangleShimmer extends StatelessWidget {
   const RoundedRectangleShimmer({
     this.width,

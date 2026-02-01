@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -10,91 +9,114 @@ import '../../../../common/index.dart';
 class MockHomeViewModel extends StateNotifier<CommonState<HomeState>>
     with Mock
     implements HomeViewModel {
-  MockHomeViewModel(super.state);
+  MockHomeViewModel(super.state) {
+    when(() => refresh()).thenAnswer((_) async {});
+    when(() => fetchNotifications(isInitialLoad: any(named: 'isInitialLoad')))
+        .thenAnswer((_) async {});
+  }
 }
 
 void main() {
-  group('others', () {
-    testGoldens(
-      'when conversationList is empty',
-      (tester) async {
-        await tester.testWidget(
-          filename: 'home_page/when conversationList is empty',
-          widget: const HomePage(),
-          overrides: [
-            homeViewModelProvider.overrideWith(
-              (_) => MockHomeViewModel(
-                const CommonState(
-                  data: HomeState(),
+  group(
+    'HomePage',
+    () {
+      testGoldens(
+        'when notifications are not empty',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'home_page/when notifications are not empty',
+            widget: const HomePage(),
+            customPump: (tester) async {
+              await tester.pump();
+              await tester.pump(const Duration(seconds: 2));
+            },
+            overrides: [
+              homeViewModelProvider.overrideWith(
+                (ref) => MockHomeViewModel(
+                  CommonState(
+                    data: HomeState(
+                      notifications: const LoadMoreOutput<NotificationData>(
+                        data: [
+                          NotificationData(
+                            title: 'お知らせタイトル',
+                            body: 'お知らせの本文です。',
+                            image: testImageUrl,
+                            createdAt: '2024/01/15 10:30',
+                          ),
+                          NotificationData(
+                            title: '2件目の通知',
+                            body: '2件目のお知らせ本文',
+                            image: '',
+                            createdAt: '2024/01/14 09:00',
+                          ),
+                        ],
+                        isLastPage: true,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            currentUserProvider.overrideWith((ref) => const FirebaseUserData(
-                  id: '1',
-                  email: 'ntminhdn@gmail.com',
-                )),
-          ],
-        );
-      },
-    );
+            ],
+          );
+        },
+      );
 
-    testGoldens(
-      'when conversationList is not empty',
-      (tester) async {
-        await tester.testWidget(
-          filename: 'home_page/when conversationList is not empty',
-          widget: const HomePage(),
-          onCreate: (tester, key) async {
-            final textFieldFinder = find.byType(TextField).isDescendantOfKeyIfAny(key);
-            expect(textFieldFinder, findsOneWidget);
-
-            await tester.enterText(textFieldFinder, 'dog');
-          },
-          overrides: [
-            homeViewModelProvider.overrideWith(
-              (_) => MockHomeViewModel(
-                const CommonState(
-                  data: HomeState(conversationList: [
-                    FirebaseConversationData(id: '1'),
-                    FirebaseConversationData(id: '2'),
-                  ]),
+      testGoldens(
+        'when notifications are empty',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'home_page/when notifications are empty',
+            widget: const HomePage(),
+            customPump: (tester) async {
+              await tester.pump();
+              await tester.pump(const Duration(seconds: 2));
+            },
+            overrides: [
+              homeViewModelProvider.overrideWith(
+                (ref) => MockHomeViewModel(
+                  CommonState(
+                    data: HomeState(
+                      notifications: const LoadMoreOutput<NotificationData>(
+                        data: [],
+                        isLastPage: true,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            currentUserProvider.overrideWith((ref) => const FirebaseUserData(
-                  id: '1',
-                  email: 'duynn@gmail.com',
-                )),
-            conversationNameProvider.overrideWith(
-              (ref, conversationId) => conversationId == '1' ? 'Dog, Cat' : 'Fish',
-            ),
-          ],
-        );
-      },
-    );
+            ],
+          );
+        },
+      );
 
-    testGoldens(
-      'when current user is vip member',
-      (tester) async {
-        await tester.testWidget(
-          filename: 'home_page/when current user is vip member',
-          widget: const HomePage(),
-          overrides: [
-            homeViewModelProvider.overrideWith(
-              (_) => MockHomeViewModel(
-                const CommonState(
-                  data: HomeState(),
+      testGoldens(
+        'when notifications have error',
+        (tester) async {
+          await tester.testWidget(
+            filename: 'home_page/when notifications have error',
+            widget: const HomePage(),
+            customPump: (tester) async {
+              await tester.pump();
+              await tester.pump(const Duration(seconds: 2));
+            },
+            overrides: [
+              homeViewModelProvider.overrideWith(
+                (ref) => MockHomeViewModel(
+                  CommonState(
+                    data: HomeState(
+                      notifications: LoadMoreOutput<NotificationData>(
+                        data: const [],
+                        isLastPage: true,
+                        exception: RemoteException(kind: RemoteExceptionKind.unknown),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            currentUserProvider.overrideWith((ref) => const FirebaseUserData(
-                  id: '1',
-                  email: 'ntminhdnlonglonglonglonglong@gmail.com',
-                  isVip: true,
-                )),
-          ],
-        );
-      },
-    );
-  });
+            ],
+          );
+        },
+      );
+    },
+  );
 }

@@ -20,6 +20,7 @@ Widget defaultInfiniteListLoadingBuilder(BuildContext buildContext) {
 }
 
 /// Default value to [InfiniteList.errorBuilder].
+// ignore: prefer_named_parameters
 Widget defaultInfiniteListErrorBuilder(BuildContext context, AppException? exception) {
   return Center(
     child: CommonText(

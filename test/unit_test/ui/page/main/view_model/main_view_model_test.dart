@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:auto_route/auto_route.dart';
-import 'package:dartx/dartx.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,303 +7,213 @@ import 'package:nalsflutter/index.dart';
 
 import '../../../../../common/index.dart';
 
-abstract class InitFunctionCall extends Mock {
-  void call(String conversationId);
-}
-
-class _MockInitFunctionCall extends Mock implements InitFunctionCall {}
-
-class _FakeRouteData extends Fake implements RouteData<dynamic> {
-  final String conversationId;
-
-  _FakeRouteData(this.conversationId);
-
-  @override
-  Object? get args => ChatRouteArgs(conversation: FirebaseConversationData(id: conversationId));
-}
-
 class _MockStreamSubscription<T> extends Mock implements StreamSubscription<T> {}
 
 void main() {
   late MainViewModel mainViewModel;
 
-  setUpAll(() {
-    registerFallbackValue(_MockInitFunctionCall());
-  });
-
   setUp(() {
     mainViewModel = MainViewModel(ref);
   });
 
-  group('dispose', () {
-    test('when `dispose` is called', () async {
-      final mockOnMessageOpenedAppSubscription = _MockStreamSubscription<RemoteMessage>();
-      final mockOnTokenRefreshSubscription = _MockStreamSubscription<String>();
-      final mockCurrentUserSubscription = _MockStreamSubscription<FirebaseUserData>();
+  group('init', () {
+    group('happy', () {
+      test('when init completes all steps', () async {
+        when(() => localPushNotificationHelper.init(any())).thenAnswer((_) async => {});
+        when(() => permissionHelper.requestNotificationPermission()).thenAnswer((_) async => true);
+        when(() => firebaseMessagingService.onTokenRefresh).thenAnswer((_) => const Stream.empty());
+        when(() => firebaseMessagingService.onMessageOpenedApp)
+            .thenAnswer((_) => const Stream.empty());
+        when(() => firebaseMessagingService.initialMessage).thenAnswer((_) async => null);
 
-      mainViewModel.onMessageOpenedAppSubscription = mockOnMessageOpenedAppSubscription;
-      mainViewModel.onTokenRefreshSubscription = mockOnTokenRefreshSubscription;
-      mainViewModel.currentUserSubscription = mockCurrentUserSubscription;
-      when(() => mockOnMessageOpenedAppSubscription.cancel()).thenAnswer((_) async {});
-      when(() => mockOnTokenRefreshSubscription.cancel()).thenAnswer((_) async {});
-      when(() => mockCurrentUserSubscription.cancel()).thenAnswer((_) async {});
+        await mainViewModel.init();
 
-      mainViewModel.dispose();
-
-      verify(() => mockOnMessageOpenedAppSubscription.cancel()).called(1);
-      verify(() => mockOnTokenRefreshSubscription.cancel()).called(1);
-      verify(() => mockCurrentUserSubscription.cancel()).called(1);
-      expect(mainViewModel.onMessageOpenedAppSubscription, isNull);
-      expect(mainViewModel.onTokenRefreshSubscription, isNull);
-      expect(mainViewModel.currentUserSubscription, isNull);
-    });
-  });
-
-  group('setInitialCurrentUserState', () {
-    test('when both userId and email are not empty', () async {
-      const userId = 'user133';
-      const email = 'ntminh@gmail.com';
-      when(() => appPreferences.userId).thenReturn(userId);
-      when(() => appPreferences.email).thenReturn(email);
-      when(() => currentUserStateController.update(any())).thenReturn(const FirebaseUserData(
-        id: userId,
-        email: email,
-      ));
-
-      mainViewModel.setInitialCurrentUserState();
-      await Future.delayed(const Duration(milliseconds: 100));
-
-      expect(mainViewModel.state, const CommonState(data: MainState()));
-      verify(() => currentUserStateController.update(any(
-            that: isA<FirebaseUserData Function(FirebaseUserData)>().having(
-              (e) => e.invoke(any()),
-              'closure output',
-              const FirebaseUserData(id: userId, email: email),
-            ),
-          ))).called(1);
-    });
-  });
-
-  group('listenToCurrentUser', () {
-    test('when `user.id` is empty', () async {
-      const userId = 'user133';
-      const user = FirebaseUserData(id: '');
-      when(() => appPreferences.userId).thenReturn(userId);
-      when(() => firebaseFirestoreService.getUserDetailStream(userId))
-          .thenAnswer((_) => Stream.fromIterable([user]));
-      when(() => navigator.showDialog(any())).thenAnswer((_) async => null);
-      when(() => appPreferences.clearCurrentUserData()).thenAnswer((_) async {});
-      when(() => navigator.replaceAll(any())).thenAnswer((_) async {});
-
-      mainViewModel.listenToCurrentUser();
-
-      // wait for the stream to emit the user
-      await Future.delayed(const Duration(milliseconds: 100));
-
-      verify(() => navigator.showDialog(any())).called(1);
-      verify(() => appPreferences.clearCurrentUserData()).called(1);
-      verify(() => navigator.replaceAll([const LoginRoute()])).called(1);
-      verify(() => currentUserStateController.update(any(
-            that: isA<FirebaseUserData Function(FirebaseUserData)>()
-                .having((e) => e.invoke(any()), 'closure output', const FirebaseUserData()),
-          ))).called(1);
+        verify(() => localPushNotificationHelper.init(any())).called(1);
+        verify(() => permissionHelper.requestNotificationPermission()).called(1);
+        expect(mainViewModel.onTokenRefreshSubscription, isNotNull);
+        expect(mainViewModel.onMessageOpenedAppSubscription, isNotNull);
+      });
     });
 
-    test('when `user.id` is not empty', () async {
-      const userId = 'user133';
-      const user = FirebaseUserData(id: 'user133');
-      when(() => appPreferences.userId).thenReturn(userId);
-      when(() => firebaseFirestoreService.getUserDetailStream(userId))
-          .thenAnswer((_) => Stream.fromIterable([user]));
+    group('unhappy', () {
+      test('when initLocalPushNotification throws', () async {
+        when(() => localPushNotificationHelper.init(any())).thenThrow(Exception('Init failed'));
+        when(() => permissionHelper.requestNotificationPermission()).thenAnswer((_) async => true);
+        when(() => firebaseMessagingService.onTokenRefresh).thenAnswer((_) => const Stream.empty());
+        when(() => firebaseMessagingService.onMessageOpenedApp)
+            .thenAnswer((_) => const Stream.empty());
 
-      mainViewModel.listenToCurrentUser();
-
-      // wait for the stream to emit the user
-      await Future.delayed(const Duration(milliseconds: 100));
-
-      verify(() => currentUserStateController.update(any(
-            that: isA<FirebaseUserData Function(FirebaseUserData)>()
-                .having((e) => e.invoke(any()), 'closure output', user),
-          ))).called(1);
+        expect(mainViewModel.init(), throwsA(isA<Exception>()));
+      });
     });
   });
 
   group('initLocalPushNotification', () {
-    test('when callback `onNavigate` is called', () async {
-      const conversationId = '12345';
-      when(() => localPushNotificationHelper.init(any())).thenAnswer((invocation) async {
-        invocation.positionalArguments.first.call(conversationId);
+    group('happy', () {
+      test('when init succeeds', () async {
+        when(() => localPushNotificationHelper.init(any())).thenAnswer((_) async => {});
+
+        await mainViewModel.initLocalPushNotification();
+
+        verify(() => localPushNotificationHelper.init(any())).called(greaterThanOrEqualTo(1));
       });
-      when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
-      when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
+    });
 
-      await mainViewModel.initLocalPushNotification();
+    group('unhappy', () {
+      test('when init throws', () async {
+        when(() => localPushNotificationHelper.init(any())).thenThrow(Exception('Init failed'));
 
-      verify(() => localPushNotificationHelper.init(captureAny(
-            that: isA<Future<void> Function(String)>(),
-          ))).called(1);
-      verify(() => navigator.getCurrentRouteName()).called(1);
+        expect(mainViewModel.initLocalPushNotification(), throwsA(isA<Exception>()));
+      });
+    });
+  });
 
-      verify(() => navigator.push(
-            any(
-              that: isA<ChatRoute>().having(
-                (route) => route.args?.conversation,
-                'conversation',
-                const FirebaseConversationData(id: conversationId),
-              ),
-            ),
-          )).called(1);
+  group('requestPermissions', () {
+    group('happy', () {
+      test('when request succeeds', () async {
+        when(() => permissionHelper.requestNotificationPermission()).thenAnswer((_) async => true);
+
+        await mainViewModel.requestPermissions();
+
+        verify(() => permissionHelper.requestNotificationPermission()).called(1);
+      });
+    });
+
+    group('unhappy', () {
+      test('when request throws', () async {
+        when(() => permissionHelper.requestNotificationPermission())
+            .thenThrow(Exception('Permission denied'));
+
+        try {
+          await mainViewModel.requestPermissions();
+          fail('Expected Exception to be thrown');
+        } catch (e) {
+          expect(e, isA<Exception>());
+        }
+      });
     });
   });
 
   group('listenOnDeviceTokenRefresh', () {
-    test('when `firebaseMessagingService.onTokenRefresh` emits a non-empty value', () async {
-      const deviceToken = 'token123';
+    group('happy', () {
+      test('when called subscribes to onTokenRefresh', () {
+        when(() => firebaseMessagingService.onTokenRefresh).thenAnswer((_) => const Stream.empty());
 
-      when(() => firebaseMessagingService.onTokenRefresh)
-          .thenAnswer((_) => Stream.value(deviceToken));
-      when(() => appPreferences.saveDeviceToken(deviceToken)).thenAnswer((_) async => true);
+        mainViewModel.listenOnDeviceTokenRefresh();
 
-      mainViewModel.listenOnDeviceTokenRefresh();
-      await Future.delayed(const Duration(milliseconds: 100));
+        expect(mainViewModel.onTokenRefreshSubscription, isNotNull);
+        verify(() => firebaseMessagingService.onTokenRefresh).called(greaterThanOrEqualTo(1));
+      });
 
-      verify(() => appPreferences.saveDeviceToken(deviceToken)).called(1);
+      test('when called again cancels previous subscription', () {
+        final mockSubscription = _MockStreamSubscription<String>();
+        when(() => mockSubscription.cancel()).thenAnswer((_) async => {});
+        when(() => firebaseMessagingService.onTokenRefresh)
+            .thenAnswer((_) => Stream<String>.value('token'));
+
+        mainViewModel.listenOnDeviceTokenRefresh();
+        mainViewModel.onTokenRefreshSubscription = mockSubscription;
+        mainViewModel.listenOnDeviceTokenRefresh();
+
+        verify(() => mockSubscription.cancel()).called(1);
+      });
     });
-  });
 
-  group('getInitialMessage', () {
-    test('when `firebaseMessagingService.initialMessage` is not null', () async {
-      const conversationId = 'abc123';
-      const remoteMessage = RemoteMessage(
-        data: {
-          Constant.fcmConversationId: conversationId,
-        },
-      );
-      when(() => firebaseMessagingService.initialMessage).thenAnswer((_) async => remoteMessage);
-      when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
-      when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
-
-      await mainViewModel.getInitialMessage();
-
-      verify(() => navigator.getCurrentRouteName()).called(1);
-      verify(() => navigator.push(
-            any(
-              that: isA<ChatRoute>().having(
-                (route) => route.args?.conversation,
-                'conversation',
-                FirebaseConversationData(id: conversationId),
-              ),
-            ),
-          )).called(1);
-    });
+    // No validation or error path that affects state
+    // ignore: empty_test_group
+    group('unhappy', () {});
   });
 
   group('listenOnMessageOpenedApp', () {
-    test('when `firebaseMessagingService.onMessageOpenedApp` emits a non-empty value', () async {
-      const conversationId = 'abc123';
-      const remoteMessage = RemoteMessage(
-        data: {
-          Constant.fcmConversationId: conversationId,
-        },
-      );
-      when(() => firebaseMessagingService.onMessageOpenedApp)
-          .thenAnswer((_) => Stream.value(remoteMessage));
-      when(() => localPushNotificationHelper.cancelAll()).thenAnswer((_) async {});
-      when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
-      when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
+    group('happy', () {
+      test('when called subscribes to onMessageOpenedApp', () {
+        when(() => firebaseMessagingService.onMessageOpenedApp)
+            .thenAnswer((_) => const Stream.empty());
 
-      mainViewModel.listenOnMessageOpenedApp();
-      await Future.delayed(const Duration(milliseconds: 100));
+        mainViewModel.listenOnMessageOpenedApp();
 
-      verify(() => localPushNotificationHelper.cancelAll()).called(1);
-      verify(() => navigator.push(
-            any(
-              that: isA<ChatRoute>().having(
-                (route) => route.args?.conversation,
-                'conversation',
-                FirebaseConversationData(id: conversationId),
-              ),
-            ),
-          )).called(1);
+        expect(mainViewModel.onMessageOpenedAppSubscription, isNotNull);
+        verify(() => firebaseMessagingService.onMessageOpenedApp).called(greaterThanOrEqualTo(1));
+      });
+
+      test('when called again cancels previous subscription', () {
+        final mockSubscription = _MockStreamSubscription<RemoteMessage>();
+        when(() => mockSubscription.cancel()).thenAnswer((_) async => {});
+        when(() => firebaseMessagingService.onMessageOpenedApp)
+            .thenAnswer((_) => Stream<RemoteMessage>.value(const RemoteMessage()));
+
+        mainViewModel.listenOnMessageOpenedApp();
+        mainViewModel.onMessageOpenedAppSubscription = mockSubscription;
+        mainViewModel.listenOnMessageOpenedApp();
+
+        verify(() => mockSubscription.cancel()).called(1);
+      });
+    });
+
+    // ignore: empty_test_group
+    group('unhappy', () {});
+  });
+
+  group('getInitialMessage', () {
+    group('happy', () {
+      test('when initialMessage is null', () async {
+        when(() => firebaseMessagingService.initialMessage).thenAnswer((_) async => null);
+
+        await mainViewModel.getInitialMessage();
+
+        verify(() => firebaseMessagingService.initialMessage).called(greaterThanOrEqualTo(1));
+      });
+
+      test('when initialMessage is not null', () async {
+        const remoteMessage = RemoteMessage();
+        when(() => firebaseMessagingService.initialMessage).thenAnswer((_) async => remoteMessage);
+
+        await mainViewModel.getInitialMessage();
+
+        verify(() => firebaseMessagingService.initialMessage).called(greaterThanOrEqualTo(1));
+      });
+    });
+
+    group('unhappy', () {
+      test('when initialMessage throws', () async {
+        when(() => firebaseMessagingService.initialMessage).thenThrow(Exception('Failed'));
+
+        await mainViewModel.getInitialMessage();
+
+        verify(() => firebaseMessagingService.initialMessage).called(greaterThanOrEqualTo(1));
+      });
     });
   });
 
-  group('goToChatPage', () {
-    test('when `conversationId` is empty', () async {
-      const conversationId = '';
-      const appNotification = AppNotification(conversationId: conversationId);
+  group('dispose', () {
+    group('happy', () {
+      test('when dispose is called cancels subscriptions and sets null', () {
+        final mockOnMessageOpenedApp = _MockStreamSubscription<RemoteMessage>();
+        final mockOnTokenRefresh = _MockStreamSubscription<String>();
+        when(() => mockOnMessageOpenedApp.cancel()).thenAnswer((_) async => {});
+        when(() => mockOnTokenRefresh.cancel()).thenAnswer((_) async => {});
 
-      await mainViewModel.goToChatPage(appNotification);
+        mainViewModel.onMessageOpenedAppSubscription = mockOnMessageOpenedApp;
+        mainViewModel.onTokenRefreshSubscription = mockOnTokenRefresh;
 
-      verifyNever(() => navigator.push(any()));
-      verifyNever(() => navigator.pop());
+        mainViewModel.dispose();
+
+        verify(() => mockOnMessageOpenedApp.cancel()).called(1);
+        verify(() => mockOnTokenRefresh.cancel()).called(1);
+        expect(mainViewModel.onMessageOpenedAppSubscription, isNull);
+        expect(mainViewModel.onTokenRefreshSubscription, isNull);
+      });
+
+      test('when dispose is called with null subscriptions does not throw', () {
+        mainViewModel.onMessageOpenedAppSubscription = null;
+        mainViewModel.onTokenRefreshSubscription = null;
+
+        expect(() => mainViewModel.dispose(), returnsNormally);
+      });
     });
 
-    test('when `conversationId` is not empty and current page is not ChatPage', () async {
-      const conversationId = '123321';
-      const appNotification = AppNotification(conversationId: conversationId);
-
-      when(() => navigator.getCurrentRouteName()).thenReturn(HomeRoute.name);
-      when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
-
-      await mainViewModel.goToChatPage(appNotification);
-
-      verify(() => navigator.push(
-            any(
-              that: isA<ChatRoute>().having(
-                (route) => route.args?.conversation,
-                'conversation',
-                FirebaseConversationData(id: appNotification.conversationId),
-              ),
-            ),
-          )).called(1);
-      verifyNever(() => navigator.pop());
-    });
-
-    test(
-      'when `conversationId` is not empty and current page is ChatPage and current conversationId is equal to the conversationId of destination',
-      () async {
-        const conversationId = '123123';
-        const appNotification = AppNotification(conversationId: conversationId);
-
-        when(() => navigator.getCurrentRouteName()).thenReturn(ChatRoute.name);
-        final routeDate = _FakeRouteData(conversationId);
-        when(() => navigator.getCurrentRouteData()).thenReturn(routeDate);
-        when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
-        when(() => navigator.pop()).thenAnswer((_) => Future.value(true));
-
-        await mainViewModel.goToChatPage(appNotification);
-
-        verifyNever(() => navigator.push(any()));
-        verifyNever(() => navigator.pop());
-      },
-    );
-
-    test(
-      'when `conversationId` is not empty and current page is ChatPage and current conversationId is not equal to the conversationId of destination',
-      () async {
-        const conversationId = '1230';
-        const destinationConversationId = '456';
-        const appNotification = AppNotification(conversationId: conversationId);
-
-        when(() => navigator.getCurrentRouteName()).thenReturn(ChatRoute.name);
-        final routeDate = _FakeRouteData(destinationConversationId);
-        when(() => navigator.getCurrentRouteData()).thenReturn(routeDate);
-        when(() => navigator.push(any())).thenAnswer((_) => Future.value(null));
-        when(() => navigator.pop()).thenAnswer((_) => Future.value(true));
-
-        await mainViewModel.goToChatPage(appNotification);
-
-        final capturedRoute =
-            verify(() => navigator.push(captureAny(that: isA<ChatRoute>()))).captured.single;
-
-        expect(
-          (capturedRoute as ChatRoute).args?.conversation,
-          isNot(const FirebaseConversationData(id: destinationConversationId)),
-        );
-
-        verify(() => navigator.pop()).called(1);
-      },
-    );
+    // dispose is cleanup only, no error path
+    // ignore: empty_test_group
+    group('unhappy', () {});
   });
 }

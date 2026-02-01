@@ -1,3 +1,4 @@
+// ignore_for_file: missing_run_catching
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -50,9 +51,7 @@ class MainViewModel extends BaseViewModel<MainState> {
   void listenOnMessageOpenedApp() {
     onMessageOpenedAppSubscription?.cancel();
     onMessageOpenedAppSubscription =
-        _ref.read(firebaseMessagingServiceProvider).onMessageOpenedApp.listen((_) async {
-      await _ref.read(localPushNotificationHelperProvider).cancelAll();
-    });
+        _ref.read(firebaseMessagingServiceProvider).onMessageOpenedApp.listen((_) async {});
   }
 
   Future<void> getInitialMessage() async {

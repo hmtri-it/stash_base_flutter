@@ -10,8 +10,7 @@ sealed class PreSignedItemData with _$PreSignedItemData {
     @Default('') @JsonKey(name: 'path') String path,
   }) = _PreSignedItemData;
 
-  factory PreSignedItemData.fromJson(Map<String, dynamic> json) =>
-      _$PreSignedItemDataFromJson({
+  factory PreSignedItemData.fromJson(Map<String, dynamic> json) => _$PreSignedItemDataFromJson({
         ...json,
         'url': json['url'] ??
             (json['presigned_url'] != null ? json['presigned_url']['url'] : null) ??

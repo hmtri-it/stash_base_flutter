@@ -167,3 +167,4 @@ final localPushNotificationHelper = _MockLocalPushNotificationHelper();
 final packageHelper = _MockPackageHelper();
 final permissionHelper = _MockPermissionHelper();
 final sharedViewModel = _MockSharedViewModel();
+const testImageUrl = 'https://randomuser.me/api/portraits/men/1.jpg';
