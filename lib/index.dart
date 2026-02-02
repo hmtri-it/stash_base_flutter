@@ -4,6 +4,7 @@
 export 'app_initializer.dart';
 export 'common/config.dart';
 export 'common/constant.dart';
+export 'common/controller/refocus_on_resume_controller.dart';
 export 'common/env.dart';
 export 'common/helper/analytics/analytic_event.dart';
 export 'common/helper/analytics/analytic_parameter.dart';
@@ -16,6 +17,7 @@ export 'common/helper/device_helper.dart';
 export 'common/helper/local_push_notification_helper.dart';
 export 'common/helper/package_helper.dart';
 export 'common/helper/permission_helper.dart';
+export 'common/hook/use_back_blocker.dart';
 export 'common/type/big_decimal.dart';
 export 'common/type/result.dart';
 export 'common/type/typedef.dart';
