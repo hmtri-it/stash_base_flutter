@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../index.dart';
 
-class PrimaryTextField extends HookWidget {
+class PrimaryTextField extends StatefulWidget {
   const PrimaryTextField({
     required this.title,
     required this.hintText,
@@ -24,17 +23,44 @@ class PrimaryTextField extends HookWidget {
   final void Function(bool)? onEyeIconPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final _obscureText = useState(true);
-    final isPassword = keyboardType == TextInputType.visiblePassword;
+  State<PrimaryTextField> createState() => _PrimaryTextFieldState();
+}
 
+class _PrimaryTextFieldState extends State<PrimaryTextField>
+    with WidgetsBindingObserver, RefocusOnResumeMixin<PrimaryTextField> {
+  late FocusNode _focusNode;
+  bool _obscureText = true;
+
+  @override
+  bool get canManageFocus => true;
+
+  @override
+  FocusNode? get focusNode => _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    _obscureText = widget.keyboardType == TextInputType.visiblePassword;
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  bool get _isPassword => widget.keyboardType == TextInputType.visiblePassword;
+
+  @override
+  Widget build(BuildContext context) {
     // ignore: missing_expanded_or_flexible
     return Column(
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: CommonText(
-            title,
+            widget.title,
             style: style(
               fontSize: 14,
               color: color.black,
@@ -42,8 +68,9 @@ class PrimaryTextField extends HookWidget {
           ),
         ),
         TextField(
-          onChanged: onChanged,
-          controller: controller,
+          focusNode: _focusNode,
+          onChanged: widget.onChanged,
+          controller: widget.controller,
           style: style(
             fontSize: 14,
             color: color.black,
@@ -53,22 +80,24 @@ class PrimaryTextField extends HookWidget {
               fontSize: 14,
               color: color.grey1,
             ),
-            hintText: hintText,
-            suffixIcon: isPassword
+            hintText: widget.hintText,
+            suffixIcon: _isPassword
                 ? GestureDetector(
                     behavior: HitTestBehavior.translucent,
                     onTap: () {
-                      _obscureText.value = !_obscureText.value;
-                      onEyeIconPressed?.call(_obscureText.value);
+                      setState(() {
+                        _obscureText = !_obscureText;
+                      });
+                      widget.onEyeIconPressed?.call(_obscureText);
                     },
-                    child: _obscureText.value
+                    child: _obscureText
                         ? CommonImage.iconData(iconData: Icons.visibility_off)
                         : CommonImage.iconData(iconData: Icons.visibility),
                   )
-                : suffixIcon,
+                : widget.suffixIcon,
           ),
-          keyboardType: keyboardType,
-          obscureText: isPassword ? _obscureText.value : false,
+          keyboardType: widget.keyboardType,
+          obscureText: _isPassword ? _obscureText : false,
         ),
       ],
     );
