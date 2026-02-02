@@ -48,10 +48,10 @@ class ConfirmDialog extends BasePopup {
     required VoidCallback doOnConfirm,
   }) {
     return ConfirmDialog._(
-      title: l10n.passwordUpdatedTitle,
-      message: l10n.passwordUpdatedDescription,
+      title: t.passwordUpdated.title,
+      message: t.passwordUpdated.description,
       iconPath: Assets.images.success,
-      confirmButtonText: l10n.passwordUpdatedBackToLogin,
+      confirmButtonText: t.passwordUpdated.backToLogin,
       doOnConfirm: doOnConfirm,
     );
   }
@@ -63,10 +63,10 @@ class ConfirmDialog extends BasePopup {
     String? customMessage,
   }) {
     return ConfirmDialog._(
-      title: l10n.errorTitle,
-      message: customMessage ?? l10n.errorMessage,
+      title: t.confirmDialog.error.title,
+      message: customMessage ?? t.confirmDialog.error.message,
       iconPath: Assets.images.error,
-      confirmButtonText: l10n.backToFileSelection,
+      confirmButtonText: t.confirmDialog.error.confirmButtonText,
       doOnConfirm: doOnConfirm,
     );
   }
@@ -75,10 +75,10 @@ class ConfirmDialog extends BasePopup {
   /// Creates a confirm dialog with two buttons (confirm and cancel)
   factory ConfirmDialog.accountVerificationRequired() {
     return ConfirmDialog._(
-      title: l10n.verifyAccountTitle,
-      message: l10n.verifyAccountMessage,
-      confirmButtonText: l10n.verifyAccountButton,
-      cancelButtonText: l10n.cancel,
+      title: t.verifyAccount.title,
+      message: t.verifyAccount.message,
+      confirmButtonText: t.verifyAccount.button,
+      cancelButtonText: t.common.cancel,
       isTransparentCancelButtons: true,
       isHorizontalButtons: false,
     );
@@ -90,10 +90,10 @@ class ConfirmDialog extends BasePopup {
     required VoidCallback doOnConfirm,
   }) {
     return ConfirmDialog._(
-      title: l10n.discardChangesTitle,
-      message: l10n.discardChangesMessage,
-      confirmButtonText: l10n.discard,
-      cancelButtonText: l10n.cancel,
+      title: t.confirmDialog.discardChanges.title,
+      message: t.confirmDialog.discardChanges.message,
+      confirmButtonText: t.confirmDialog.discardChanges.confirmButtonText,
+      cancelButtonText: t.common.cancel,
       isSecondaryFilledCancelButton: true,
       isHorizontalButtons: true,
       doOnConfirm: doOnConfirm,
@@ -182,14 +182,14 @@ Column(
         children: [
           Expanded(
             child: CommonButton.text(
-              text: l10n.cancel,
+              text: t.common.cancel,
               onPressed: () => ref.nav.pop(),
             ),
           ),
           SizedBox(width: 8.rps),
           Expanded(
             child: CommonButton.text(
-              text: l10n.confirm,
+              text: t.common.confirm,
               onPressed: onConfirm,
             ),
           ),

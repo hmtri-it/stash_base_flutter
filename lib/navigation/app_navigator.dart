@@ -35,12 +35,12 @@ class AppNavigator {
 
   StackRouter get _currentTabRouterOrRootRouter => _currentTabRouter ?? _appRouter;
 
-  m.BuildContext get _rootRouterContext => _appRouter.navigatorKey.currentContext!;
+  m.BuildContext get rootRouterContext => _appRouter.navigatorKey.currentContext!;
 
   m.BuildContext? get _currentTabRouterContext => _currentTabRouter?.navigatorKey.currentContext;
 
   m.BuildContext get _currentTabContextOrRootContext =>
-      _currentTabRouterContext ?? _rootRouterContext;
+      _currentTabRouterContext ?? rootRouterContext;
 
   int get currentBottomTab {
     if (tabsRouter == null) {
@@ -88,13 +88,13 @@ class AppNavigator {
   String get _mainRoute => 'MainRoute';
 
   String getCurrentRouteName() =>
-      AutoRouter.of(isUseRootNavigator ? _rootRouterContext : _currentTabContextOrRootContext)
+      AutoRouter.of(isUseRootNavigator ? rootRouterContext : _currentTabContextOrRootContext)
           .current
           .name;
 
   // ignore: strict_raw_type
   RouteData getCurrentRouteData() =>
-      AutoRouter.of(isUseRootNavigator ? _rootRouterContext : _currentTabContextOrRootContext)
+      AutoRouter.of(isUseRootNavigator ? rootRouterContext : _currentTabContextOrRootContext)
           .current;
 
   void popUntilRootOfCurrentBottomTab() {
@@ -267,29 +267,29 @@ class AppNavigator {
 
   // ignore: prefer_named_parameters
   Future<T?> showDialog<T extends Object?>(
-    CommonPopup popup, {
+    BasePopup popup, {
     bool barrierDismissible = true,
     bool useSafeArea = false,
     bool useRootNavigator = true,
     bool canPop = true,
   }) async {
-    if (_popups.containsKey(popup.id)) {
+    if (_popups.containsKey(popup.popupId)) {
       Log.d('Dialog $popup already shown');
 
-      return _popups[popup.id]!.future as Future<T?>;
+      return _popups[popup.popupId]!.future as Future<T?>;
     }
 
-    _popups[popup.id] = Completer<T?>();
+    _popups[popup.popupId] = Completer<T?>();
 
     return m.showDialog<T>(
-      context: useRootNavigator ? _rootRouterContext : _currentTabContextOrRootContext,
+      context: useRootNavigator ? rootRouterContext : _currentTabContextOrRootContext,
       builder: (context) => m.PopScope(
         onPopInvokedWithResult: (didPop, result) async {
           Log.d('Dialog $popup dismissed with result = $result');
-          _popups.remove(popup.id);
+          _popups.remove(popup.popupId);
         },
         canPop: canPop,
-        child: popup.builder(context, this),
+        child: popup.build(context),
       ),
       useRootNavigator: useRootNavigator,
       barrierDismissible: barrierDismissible,
@@ -299,7 +299,7 @@ class AppNavigator {
 
   // ignore: prefer_named_parameters
   Future<T?> showGeneralDialog<T extends Object?>(
-    CommonPopup popup, {
+    BasePopup popup, {
     Duration transitionDuration = Constant.generalDialogTransitionDuration,
     m.Widget Function(
       m.BuildContext,
@@ -312,15 +312,15 @@ class AppNavigator {
     bool useRootNavigator = true,
     bool canPop = true,
   }) {
-    if (_popups.containsKey(popup.id)) {
+    if (_popups.containsKey(popup.popupId)) {
       Log.d('GeneralDialog $popup already shown');
 
-      return _popups[popup.id]!.future as Future<T?>;
+      return _popups[popup.popupId]!.future as Future<T?>;
     }
-    _popups[popup.id] = Completer<T?>();
+    _popups[popup.popupId] = Completer<T?>();
 
     return m.showGeneralDialog<T>(
-      context: useRootNavigator ? _rootRouterContext : _currentTabContextOrRootContext,
+      context: useRootNavigator ? rootRouterContext : _currentTabContextOrRootContext,
       barrierColor: barrierColor,
       useRootNavigator: useRootNavigator,
       barrierDismissible: barrierDismissible,
@@ -332,10 +332,10 @@ class AppNavigator {
           m.PopScope(
         onPopInvokedWithResult: (didPop, result) async {
           Log.d('GeneralDialog $popup dismissed with result = $result');
-          _popups.remove(popup.id);
+          _popups.remove(popup.popupId);
         },
         canPop: canPop,
-        child: popup.builder(context, this),
+        child: popup.build(context),
       ),
       transitionBuilder: transitionBuilder,
       transitionDuration: transitionDuration,
@@ -344,7 +344,7 @@ class AppNavigator {
 
   // ignore: prefer_named_parameters
   Future<T?> showModalBottomSheet<T extends Object?>(
-    CommonPopup popup, {
+    BasePopup popup, {
     bool isScrollControlled = false,
     bool useRootNavigator = false,
     bool isDismissible = true,
@@ -353,22 +353,22 @@ class AppNavigator {
     m.Color? backgroundColor,
     bool canPop = true,
   }) {
-    if (_popups.containsKey(popup.id)) {
+    if (_popups.containsKey(popup.popupId)) {
       Log.d('BottomSheet $popup already shown');
 
-      return _popups[popup.id]!.future as Future<T?>;
+      return _popups[popup.popupId]!.future as Future<T?>;
     }
-    _popups[popup.id] = Completer<T?>();
+    _popups[popup.popupId] = Completer<T?>();
 
     return m.showModalBottomSheet<T>(
-      context: useRootNavigator ? _rootRouterContext : _currentTabContextOrRootContext,
+      context: useRootNavigator ? rootRouterContext : _currentTabContextOrRootContext,
       builder: (context) => m.PopScope(
         onPopInvokedWithResult: (didPop, result) async {
           Log.d('BottomSheet $popup dismissed with result = $result');
-          _popups.remove(popup.id);
+          _popups.remove(popup.popupId);
         },
         canPop: canPop,
-        child: popup.builder(context, this),
+        child: popup.build(context),
       ),
       isDismissible: isDismissible,
       enableDrag: enableDrag,
@@ -380,24 +380,24 @@ class AppNavigator {
   }
 
   // ignore: prefer_named_parameters
-  void showSnackBar(CommonPopup popup, {m.BuildContext? context}) {
-    if (_popups.containsKey(popup.id)) {
+  void showSnackBar(BasePopup popup, {m.BuildContext? context}) {
+    if (_popups.containsKey(popup.popupId)) {
       Log.d('showSnackBar $popup already shown');
 
       return;
     }
-    _popups[popup.id] = Completer<void>();
+    _popups[popup.popupId] = Completer<void>();
 
-    final messengerState = m.ScaffoldMessenger.maybeOf(context ?? _rootRouterContext);
+    final messengerState = m.ScaffoldMessenger.maybeOf(context ?? rootRouterContext);
     if (messengerState == null) {
       return;
     }
     messengerState.hideCurrentSnackBar();
     messengerState.showSnackBar(
-      popup.builder(context ?? _rootRouterContext, this) as m.SnackBar,
+      popup.build(context ?? rootRouterContext) as m.SnackBar,
     );
     Future.delayed(Constant.snackBarDuration, () {
-      _popups.remove(popup.id);
+      _popups.remove(popup.popupId);
     });
   }
 }

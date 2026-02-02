@@ -21,7 +21,7 @@ Future<void> runWithConfiguration(FutureOr<void> Function() testMain) {
       TestWidgetsFlutterBinding.ensureInitialized();
       adjustDiff();
       await loadFonts();
-      await base.main();
+      base.main();
       return testMain();
     },
     config: GoldenToolkitConfiguration(

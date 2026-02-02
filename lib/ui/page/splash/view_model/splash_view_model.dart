@@ -17,12 +17,12 @@ class SplashViewModel extends BaseViewModel<SplashState> {
     await runCatching(
       action: () async {
         await Future.delayed(const Duration(milliseconds: 1000));
-        if (ref.appPreferences.isLoggedIn) {
+        if (ref.read(appPreferencesProvider).isLoggedIn) {
           FlutterNativeSplash.remove();
-          await ref.nav.replaceAll([MainRoute()]);
+          await ref.read(appNavigatorProvider).replaceAll([MainRoute()]);
         } else {
           FlutterNativeSplash.remove();
-          await ref.nav.replaceAll([const LoginRoute()]);
+          await ref.read(appNavigatorProvider).replaceAll([const LoginRoute()]);
         }
       },
     );

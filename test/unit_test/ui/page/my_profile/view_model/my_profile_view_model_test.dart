@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nalsflutter/index.dart';
-import 'package:state_notifier_test/state_notifier_test.dart';
 
 import '../../../../../common/index.dart';
 
@@ -12,121 +11,86 @@ void main() {
     myProfileViewModel = MyProfileViewModel(ref);
   });
 
-  group('logout', () {
-    group('test', () {
-      final seed = _myProfileState(const MyProfileState());
-      stateNotifierTest(
-        'when logout successfully',
-        seed: () => [seed],
-        setUp: () {
-          when(() => sharedViewModel.logout()).thenAnswer((invocation) async => {});
-        },
-        actions: (vm) => vm.logout(),
-        expect: () => [seed, ...seed.showAndHideLoading],
-        verify: (vm) {
-          verify(() => sharedViewModel.logout()).called(1);
-        },
-        build: () => myProfileViewModel,
-      );
+  group('getMe', () {
+    group('happy', () {
+      test('when getMe succeeds', () async {
+        const dummyUserData = UserData(
+          id: 1,
+          email: 'user@example.com',
+        );
+        when(() => appApiService.getMe()).thenAnswer((_) async => dummyUserData);
+
+        await myProfileViewModel.getMe();
+
+        expect(myProfileViewModel.data.userData, dummyUserData);
+        verify(() => appApiService.getMe()).called(1);
+      });
     });
 
-    group('test', () {
-      final seed = _myProfileState(const MyProfileState());
-      stateNotifierTest(
-        'when logout failed',
-        seed: () => [seed],
-        setUp: () {
-          when(() => sharedViewModel.logout()).thenThrow(Exception());
-        },
-        actions: (vm) => vm.logout(),
-        expect: () => [seed, ...seed.showAndHideLoading],
-        verify: (vm) {
-          verify(() => sharedViewModel.logout()).called(1);
-        },
-        build: () => myProfileViewModel,
-      );
+    group('unhappy', () {
+      test('when getMe fails', () async {
+        when(() => appApiService.getMe())
+            .thenThrow(RemoteException(kind: RemoteExceptionKind.network));
+
+        await myProfileViewModel.getMe();
+
+        expect(myProfileViewModel.state.appException, isA<RemoteException>());
+        verify(() => appApiService.getMe()).called(1);
+      });
+    });
+  });
+
+  group('logout', () {
+    group('happy', () {
+      test('when logout succeeds and forceLogout is called', () async {
+        when(() => appApiService.logout()).thenAnswer((_) async => {});
+        when(() => sharedViewModel.forceLogout()).thenAnswer((_) async => {});
+
+        await myProfileViewModel.logout();
+
+        verify(() => appApiService.logout()).called(1);
+        verify(() => sharedViewModel.forceLogout()).called(1);
+      });
+    });
+
+    group('unhappy', () {
+      test('when logout fails forceLogout is still called from finally', () async {
+        when(() => appApiService.logout())
+            .thenThrow(RemoteException(kind: RemoteExceptionKind.network));
+        when(() => sharedViewModel.forceLogout()).thenAnswer((_) async => {});
+
+        await myProfileViewModel.logout();
+
+        verify(() => appApiService.logout()).called(1);
+        verify(() => sharedViewModel.forceLogout()).called(1);
+      });
     });
   });
 
   group('deleteAccount', () {
-    group('test', () {
-      final seed = _myProfileState(const MyProfileState());
-      stateNotifierTest(
-        'when delete account successfully',
-        seed: () => [seed],
-        setUp: () {
-          when(() => appPreferences.userId).thenReturn('1');
-          when(() => appPreferences.clearCurrentUserData()).thenAnswer((invocation) async => {});
-          when(() => firebaseFirestoreService.deleteUser('1')).thenAnswer((invocation) async => {});
-          when(() => firebaseAuthService.deleteAccount()).thenAnswer((invocation) async => {});
-          when(() => navigator.replaceAll([const LoginRoute()]))
-              .thenAnswer((invocation) async => {});
-        },
-        actions: (vm) => vm.deleteAccount(),
-        expect: () => [seed, ...seed.showAndHideLoading],
-        verify: (vm) {
-          verify(() => appPreferences.userId).called(1);
-          verify(() => appPreferences.clearCurrentUserData()).called(1);
-          verify(() => firebaseFirestoreService.deleteUser('1')).called(1);
-          verify(() => firebaseAuthService.deleteAccount()).called(1);
-          verify(() => navigator.replaceAll([const LoginRoute()])).called(1);
-        },
-        build: () => myProfileViewModel,
-      );
+    group('happy', () {
+      test('when deleteAccount succeeds and forceLogout is called', () async {
+        when(() => appApiService.deleteAccount()).thenAnswer((_) async => {});
+        when(() => sharedViewModel.forceLogout()).thenAnswer((_) async => {});
+
+        await myProfileViewModel.deleteAccount();
+
+        verify(() => appApiService.deleteAccount()).called(1);
+        verify(() => sharedViewModel.forceLogout()).called(greaterThanOrEqualTo(1));
+      });
     });
 
-    group('test', () {
-      final seed = _myProfileState(const MyProfileState());
-      stateNotifierTest(
-        'when `firebaseFirestoreService.deleteUser` failed',
-        seed: () => [seed],
-        setUp: () {
-          when(() => appPreferences.userId).thenReturn('1');
-          when(() => appPreferences.clearCurrentUserData()).thenAnswer((invocation) async => {});
-          when(() => firebaseFirestoreService.deleteUser('1')).thenThrow(Exception());
-          when(() => firebaseAuthService.deleteAccount()).thenAnswer((invocation) async => {});
-          when(() => navigator.replaceAll([const LoginRoute()]))
-              .thenAnswer((invocation) async => {});
-        },
-        actions: (vm) => vm.deleteAccount(),
-        expect: () => [seed, ...seed.showAndHideLoading],
-        verify: (vm) {
-          verify(() => appPreferences.userId).called(1);
-          verify(() => appPreferences.clearCurrentUserData()).called(1);
-          verify(() => firebaseFirestoreService.deleteUser('1')).called(1);
-          verifyNever(() => firebaseAuthService.deleteAccount());
-          verify(() => navigator.replaceAll([const LoginRoute()])).called(1);
-        },
-        build: () => myProfileViewModel,
-      );
-    });
+    group('unhappy', () {
+      test('when deleteAccount fails forceLogout is still called from finally', () async {
+        when(() => appApiService.deleteAccount())
+            .thenThrow(RemoteException(kind: RemoteExceptionKind.network));
+        when(() => sharedViewModel.forceLogout()).thenAnswer((_) async => {});
 
-    group('test', () {
-      final seed = _myProfileState(const MyProfileState());
-      stateNotifierTest(
-        'when `firebaseAuthService.deleteAccount` failed',
-        seed: () => [seed],
-        setUp: () {
-          when(() => appPreferences.userId).thenReturn('1');
-          when(() => appPreferences.clearCurrentUserData()).thenAnswer((invocation) async => {});
-          when(() => firebaseAuthService.deleteAccount()).thenThrow(Exception());
-          when(() => firebaseFirestoreService.deleteUser('1')).thenAnswer((invocation) async => {});
-          when(() => navigator.replaceAll([const LoginRoute()]))
-              .thenAnswer((invocation) async => {});
-        },
-        actions: (vm) => vm.deleteAccount(),
-        expect: () => [seed, ...seed.showAndHideLoading],
-        verify: (vm) {
-          verify(() => appPreferences.userId).called(1);
-          verify(() => appPreferences.clearCurrentUserData()).called(1);
-          verify(() => firebaseFirestoreService.deleteUser('1')).called(1);
-          verify(() => firebaseAuthService.deleteAccount()).called(1);
-          verify(() => navigator.replaceAll([const LoginRoute()])).called(1);
-        },
-        build: () => myProfileViewModel,
-      );
+        await myProfileViewModel.deleteAccount();
+
+        verify(() => appApiService.deleteAccount()).called(1);
+        verify(() => sharedViewModel.forceLogout()).called(1);
+      });
     });
   });
 }
-
-CommonState<MyProfileState> _myProfileState(MyProfileState data) => CommonState(data: data);

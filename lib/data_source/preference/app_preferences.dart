@@ -21,44 +21,14 @@ class AppPreferences {
 
   final SharedPreferences _sharedPreference;
   final EncryptedSharedPreferences _encryptedSharedPreferences;
+  // ignore: unused_field
   final FlutterSecureStorage _secureStorage;
 
   // keys should be removed when logout
   static const keyAccessToken = 'accessToken';
   static const keyRefreshToken = 'refreshToken';
   static const keyUserId = 'userId';
-  static const keyEmail = 'email';
-  static const keyPassword = 'password';
-  static const keyDeviceToken = 'deviceToken';
   static const keyIsLoggedIn = 'isLoggedIn';
-
-  // keys should not be removed when logout
-  static const keyIsDarkMode = 'isDarkMode';
-  static const keyLanguageCode = 'languageCode';
-  static const keyNickName = 'nickName';
-
-  Future<bool> saveIsDarkMode(bool isDarkMode) {
-    return _sharedPreference.setBool(keyIsDarkMode, isDarkMode);
-  }
-
-  bool get isDarkMode {
-    return _sharedPreference.getBool(keyIsDarkMode) ?? false;
-  }
-
-  Future<bool> saveLanguageCode(String languageCode) {
-    return _sharedPreference.setString(keyLanguageCode, languageCode);
-  }
-
-  String get languageCode =>
-      _sharedPreference.getString(keyLanguageCode) ?? LanguageCode.defaultValue.localeCode;
-
-  Future<bool> saveDeviceToken(String token) {
-    return _sharedPreference.setString(keyDeviceToken, token);
-  }
-
-  String get deviceToken {
-    return _sharedPreference.getString(keyDeviceToken) ?? '';
-  }
 
   Future<void> saveAccessToken(String token) async {
     await _encryptedSharedPreferences.setString(
@@ -90,50 +60,12 @@ class AppPreferences {
     return _encryptedSharedPreferences.getString(keyRefreshToken);
   }
 
-  Future<bool> saveUserId(String userId) {
-    return _sharedPreference.setString(keyUserId, userId);
+  Future<bool> saveUserId(int userId) {
+    return _sharedPreference.setInt(keyUserId, userId);
   }
 
-  String get userId {
-    return _sharedPreference.getString(keyUserId) ?? '';
-  }
-
-  Future<bool> saveEmail(String email) {
-    return _sharedPreference.setString(keyEmail, email);
-  }
-
-  String get email {
-    return _sharedPreference.getString(keyEmail) ?? '';
-  }
-
-  Future<void> savePassword(String password) {
-    return _secureStorage.write(
-      key: keyPassword,
-      value: password,
-    );
-  }
-
-  Future<String?> get password async {
-    return _secureStorage.read(key: keyPassword);
-  }
-
-  Future<bool> saveUserNickname({
-    required String conversationId,
-    required String memberId,
-    required String nickname,
-  }) {
-    final key = '$keyNickName/$userId/$conversationId/$memberId';
-
-    return _sharedPreference.setString(key, nickname.trim());
-  }
-
-  String? getUserNickname({
-    required String conversationId,
-    required String memberId,
-  }) {
-    final key = '$keyNickName/$userId/$conversationId/$memberId';
-
-    return _sharedPreference.getString(key);
+  int get userId {
+    return _sharedPreference.getInt(keyUserId) ?? -1;
   }
 
   Future<void> clearCurrentUserData() async {
@@ -141,10 +73,7 @@ class AppPreferences {
       [
         _sharedPreference.remove(keyAccessToken),
         _sharedPreference.remove(keyRefreshToken),
-        _sharedPreference.remove(keyDeviceToken),
         _sharedPreference.remove(keyUserId),
-        _sharedPreference.remove(keyEmail),
-        _sharedPreference.remove(keyPassword),
         _sharedPreference.remove(keyIsLoggedIn),
       ],
     );

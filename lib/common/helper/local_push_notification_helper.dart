@@ -14,9 +14,13 @@ final localPushNotificationHelperProvider = Provider<LocalPushNotificationHelper
 
 @LazySingleton()
 class LocalPushNotificationHelper {
-  static const _channelId = 'jp.flutter.app';
-  static const _channelName = 'flutter';
-  static const _channelDescription = 'flutter';
+  LocalPushNotificationHelper(this._packageHelper);
+
+  final PackageHelper _packageHelper;
+
+  String get channelId => _packageHelper.applicationId;
+  String get channelName => _packageHelper.appName;
+  String get channelDescription => _packageHelper.appName;
   static const _androidDefaultIcon = 'ic_app_notification';
   static const _bitCount = 31;
 
@@ -46,10 +50,10 @@ class LocalPushNotificationHelper {
     /// default FCM channel to enable heads up notifications.
     await FlutterLocalNotificationsPlugin()
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(const AndroidNotificationChannel(
-          _channelId,
-          _channelName,
-          description: _channelDescription,
+        ?.createNotificationChannel(AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: channelDescription,
           importance: Importance.high,
         ));
   }
@@ -69,7 +73,7 @@ class LocalPushNotificationHelper {
     onNavigate(conversationId);
   }
 
-  Future<void> notify(AppNotification notification) async {
+  Future<void> notify(NotificationData notification) async {
     File? imageFile;
     if (notification.image.startsWith('http')) {
       imageFile = await FileUtil.getImageFileFromUrl(notification.image);
@@ -77,9 +81,9 @@ class LocalPushNotificationHelper {
     }
 
     final androidPlatformChannelSpecifics = AndroidNotificationDetails(
-      _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
+      channelId,
+      channelName,
+      channelDescription: channelDescription,
       importance: Importance.max,
       priority: Priority.high,
       showWhen: true,
@@ -108,7 +112,7 @@ class LocalPushNotificationHelper {
         .show(
           _randomNotificationId,
           notification.title,
-          notification.message,
+          notification.body,
           platformChannelSpecifics,
           payload: jsonEncode(payload),
         )

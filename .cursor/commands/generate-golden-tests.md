@@ -33,15 +33,14 @@ Create or regenerate golden test files for code files or entire folders (Page, C
    - If exists: Read the existing test file
    - Check for compile errors by running: `flutter test <test_path> --update-goldens --tags=golden --no-pub`
    - Check for rule violations:
-     - Missing 3-level group structure (Constructor → Happy/Unhappy → Test cases)
+     - Missing constructor-level group structure
      - Level 1 group names not matching constructor names
-     - Missing `happy` or `unhappy` sub-groups
      - Incorrect filename patterns
      - Not using common test utilities from `test/common/index.dart`
    - If too many compile errors OR multiple rule violations detected → Regenerate from scratch
    - Otherwise → Only update/fix specific issues
 
-5. Generate test file following 3-level structure:
+5. Generate test file following 2-level structure (Constructor → Test cases):
 
    **Level 1: Constructor Groups**
    - For default constructor: Use class name (e.g., `'SplashPage'`)
@@ -49,9 +48,11 @@ Create or regenerate golden test files for code files or entire folders (Page, C
    - For named constructor: Use constructor name (e.g., `'withData'` for `MyWidget.withData()`)
    - Create one group for EACH constructor
 
-   **Level 2: Happy/Unhappy Sub-groups (inside each constructor group)**
-   
-   **"happy" group** - Normal/expected use cases:
+   **Level 2: Test cases (inside each constructor group)**
+
+   Test cases must cover both **happy** and **unhappy** scenarios (no separate sub-groups):
+
+   **Happy cases** (normal/expected use):
    - Test case description should clearly describe the state being tested
    - filename must be `[constructor name]/[test case description]`
    - Use realistic mock data that represents typical user scenarios
@@ -59,12 +60,13 @@ Create or regenerate golden test files for code files or entire folders (Page, C
    - If the dummy data has a local image path, pass "" or null
    - If need interaction testing, use `onCreate: (tester, key) async { ... }` with 2 parameters
 
-   **"unhappy" group** - Edge cases and abnormal cases:
+   **Unhappy cases** (edge/abnormal):
+   - Include edge cases: long text, empty state, min/max values, error states
    - Combine multiple similar cases into single test when possible. Ex:
       - Test case: "long text + max value" -> all fields with long text, not just one field
       - Test case: "empty + min value" -> all fields with empty state and min value
       - Error cases if any. Don't mock `appException` in `CommonState`
-   - Don't cover loading states cases. Only use `data` property in `CommonState`
+   - Don't cover loading states. Only use `data` property in `CommonState`
 
 6. Template structure:
    ```dart
@@ -78,24 +80,20 @@ Create or regenerate golden test files for code files or entire folders (Page, C
    
    void main() {
      group('[ConstructorName]', () {
-       group('happy', () {
-         testGoldens('test case description', (tester) async {
-           await tester.testWidget(
-             filename: '[constructor name]/[test case]',
-             widget: const MyWidget(),
-             overrides: [...],
-           );
-         });
+       testGoldens('test case description', (tester) async {
+         await tester.testWidget(
+           filename: '[constructor name]/[test case]',
+           widget: const MyWidget(),
+           overrides: [...],
+         );
        });
-       
-       group('unhappy', () {
-         testGoldens('test case description', (tester) async {
-           await tester.testWidget(
-             filename: '[constructor name]/[test case]',
-             widget: const MyWidget(),
-             overrides: [...],
-           );
-         });
+
+       testGoldens('edge case description', (tester) async {
+         await tester.testWidget(
+           filename: '[constructor name]/[test case]',
+           widget: const MyWidget(),
+           overrides: [...],
+         );
        });
      });
    }
@@ -123,9 +121,9 @@ Create or regenerate golden test files for code files or entire folders (Page, C
 ## Critical Rules to Follow:
 
 **MUST DO:**
-- Follow 3-level group structure: Constructor → Happy/Unhappy → Test cases
+- Follow 2-level group structure: Constructor → Test cases (no happy/unhappy sub-groups)
 - Level 1 group name = constructor name (exact match)
-- Every constructor group has `happy` and `unhappy` sub-groups
+- Cover both happy and unhappy scenarios via test cases (normal use + edge/empty/error cases)
 - Use correct filename pattern: `[constructor name]/[test case]`
 - Reuse utilities from `test/common/index.dart`
 - Use realistic mock data with Japanese text
@@ -133,7 +131,7 @@ Create or regenerate golden test files for code files or entire folders (Page, C
 
 **MUST NOT:**
 - Create duplicate mock classes or utilities
-- Skip happy or unhappy groups
+- Skip happy or unhappy scenarios (cover both, without separate groups)
 - Use incorrect group names
 - Test loading states (only use `data` property in `CommonState`)
 

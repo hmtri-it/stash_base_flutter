@@ -15,19 +15,14 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 import 'index.dart';
 
-Future<void> main() async {
-  l10n = await AppString.delegate.load(TestConfig.defaultLocale);
+void main() {
+  LocaleSettings.setLocaleRawSync(TestConfig.defaultLocale.languageCode);
   AppColors.current = AppColors.defaultAppColor;
   AppThemes.currentAppThemeType = AppThemeType.light;
-  AppDimen.current = AppDimen.init();
 
   setUpAll(() async {
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
     HttpOverrides.global = null;
-
-    // ViewModels
-    registerFallbackValue(_MockConversationMembersMapStateController());
-    registerFallbackValue(_MockCurrentUserStateController());
 
     // others
     registerFallbackValue(RequestOptions());
@@ -35,10 +30,7 @@ Future<void> main() async {
     registerFallbackValue(
       AppFirebaseAuthException(kind: AppFirebaseAuthExceptionKind.invalidEmail),
     );
-    registerFallbackValue(const FirebaseUserData());
-    registerFallbackValue(const FirebaseConversationData());
     registerFallbackValue(const PageRouteInfo(''));
-    registerFallbackValue(_FakeCommonPopup());
     registerFallbackValue(const RemoteMessage());
     registerFallbackValue(DioException(requestOptions: RequestOptions()));
     registerFallbackValue(RestMethod.get);
@@ -55,13 +47,8 @@ Future<void> main() async {
     when(() => ref.read(appPreferencesProvider)).thenReturn(appPreferences);
     when(() => ref.read(appDatabaseProvider)).thenReturn(appDatabase);
     when(() => ref.read(appApiServiceProvider)).thenReturn(appApiService);
-    when(() => ref.read(loadMoreUsersExecutorProvider)).thenReturn(loadMoreUsersExecutor);
     when(() => ref.read(firebaseFirestoreServiceProvider)).thenReturn(firebaseFirestoreService);
-    when(() => ref.read(firebaseAuthServiceProvider)).thenReturn(firebaseAuthService);
-    when(() => ref.firebaseMessagingService).thenReturn(firebaseMessagingService);
     when(() => ref.read(firebaseMessagingServiceProvider)).thenReturn(firebaseMessagingService);
-    when(() => ref.read(remoteMessageAppNotificationMapperProvider))
-        .thenReturn(remoteMessageAppNotificationMapper);
     when(() => ref.read(analyticsHelperProvider)).thenReturn(analyticsHelper);
     when(() => ref.read(connectivityHelperProvider)).thenReturn(connectivityHelper);
     when(() => ref.read(crashlyticsHelperProvider)).thenReturn(crashlyticsHelper);
@@ -73,11 +60,7 @@ Future<void> main() async {
     when(() => ref.read(permissionHelperProvider)).thenReturn(permissionHelper);
     when(() => ref.read(sharedViewModelProvider)).thenReturn(sharedViewModel);
     // this block will be removed after running `make init` - START
-    when(() => ref.read(conversationMembersMapProvider.notifier))
-        .thenReturn(conversationMembersMapStateController);
     // this block will be removed after running `make init` - END
-    when(() => ref.read(currentUserProvider.notifier)).thenReturn(currentUserStateController);
-
     when(() => analyticsHelper.logEvent(any())).thenAnswer((_) => Future.value());
     when(() => analyticsHelper.logScreenView(any())).thenAnswer((_) => Future.value());
     when(() => analyticsHelper.setUserId(any())).thenAnswer((_) => Future.value());
@@ -91,8 +74,6 @@ Future<void> main() async {
 }
 
 // Fakes
-class _FakeCommonPopup extends Fake implements CommonPopup {}
-
 class _FakeNormalEvent extends Fake implements NormalEvent {}
 
 class _FakeScreenViewEvent extends Fake implements ScreenViewEvent {}
@@ -147,18 +128,9 @@ class _MockAppDatabase extends Mock implements AppDatabase {}
 
 class _MockAppApiService extends Mock implements AppApiService {}
 
-class _MockLoadMoreUsersExecutor extends Mock implements LoadMoreUsersExecutor {}
-
 class _MockFirebaseFirestoreService extends Mock implements FirebaseFirestoreService {}
 
-class _MockFirebaseAuthService extends Mock implements FirebaseAuthService {}
-
 class _MockFirebaseMessagingService extends Mock implements FirebaseMessagingService {}
-
-class _MockMessageDataMapper extends Mock implements MessageDataMapper {}
-
-class _MockRemoteMessageAppNotificationMapper extends Mock
-    implements RemoteMessageAppNotificationMapper {}
 
 class _MockAnalyticsHelper extends Mock implements AnalyticsHelper {}
 
@@ -178,23 +150,14 @@ class _MockPermissionHelper extends Mock implements PermissionHelper {}
 
 class _MockSharedViewModel extends Mock implements SharedViewModel {}
 
-class _MockConversationMembersMapStateController extends Mock
-    implements StateController<Map<String, List<FirebaseConversationUserData>>> {}
-
-class _MockCurrentUserStateController extends Mock implements StateController<FirebaseUserData> {}
-
 final ref = _MockRef();
 final navigator = _MockNavigator();
 final exceptionHandler = _MockExceptionHandler();
 final appPreferences = _MockAppPreferences();
 final appDatabase = _MockAppDatabase();
 final appApiService = _MockAppApiService();
-final loadMoreUsersExecutor = _MockLoadMoreUsersExecutor();
 final firebaseFirestoreService = _MockFirebaseFirestoreService();
-final firebaseAuthService = _MockFirebaseAuthService();
 final firebaseMessagingService = _MockFirebaseMessagingService();
-final messageDataMapper = _MockMessageDataMapper();
-final remoteMessageAppNotificationMapper = _MockRemoteMessageAppNotificationMapper();
 final analyticsHelper = _MockAnalyticsHelper();
 final connectivityHelper = _MockConnectivityHelper();
 final crashlyticsHelper = _MockCrashlyticsHelper();
@@ -204,5 +167,4 @@ final localPushNotificationHelper = _MockLocalPushNotificationHelper();
 final packageHelper = _MockPackageHelper();
 final permissionHelper = _MockPermissionHelper();
 final sharedViewModel = _MockSharedViewModel();
-final conversationMembersMapStateController = _MockConversationMembersMapStateController();
-final currentUserStateController = _MockCurrentUserStateController();
+const testImageUrl = 'https://randomuser.me/api/portraits/men/1.jpg';

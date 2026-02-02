@@ -1,7 +1,3 @@
-import 'dart:async';
-
-import 'package:dartx/dartx.dart';
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../index.dart';
@@ -12,76 +8,53 @@ final homeViewModelProvider =
 );
 
 class HomeViewModel extends BaseViewModel<HomeState> {
-  HomeViewModel(this._ref)
-      : super(
-          const CommonState(data: HomeState()),
-        );
+  HomeViewModel(this._ref) : super(CommonState(data: HomeState()));
 
   final Ref _ref;
 
-  StreamSubscription<List<FirebaseConversationData>>? _conversationsSubscription;
-
-  void init() {
-    listenToConversations();
+  Future<void> fetchNotifications({required bool isInitialLoad}) {
+    return _fetchNotifications(isInitialLoad: isInitialLoad);
   }
 
-  void listenToConversations() {
-    _conversationsSubscription?.cancel();
-    final userId = _ref.appPreferences.userId;
-    _conversationsSubscription =
-        // ignore: missing_run_catching
-        _ref.firebaseFirestoreService.getConversationsStream(userId).listen((event) {
-      runCatching(
-        action: () async {
-          data = data.copyWith(conversationList: event);
-          _ref.update<Map<String, List<FirebaseConversationUserData>>>(
-            conversationMembersMapProvider,
-            (state) => state.plusAll(mapToConversationMembers(event)),
-          );
-        },
-        handleLoading: false,
-      );
-    });
-  }
-
-  @visibleForTesting
-  Map<String, List<FirebaseConversationUserData>> mapToConversationMembers(
-    List<FirebaseConversationData> conversations,
-  ) {
-    return conversations.associate((element) => MapEntry(
-          element.id,
-          _ref.sharedViewModel.getRenamedMembers(
-            members: element.members,
-            conversationId: element.id,
-          ),
-        ));
-  }
-
-  void setKeyWord(String keyword) {
-    data = data.copyWith(keyword: keyword.trim());
-  }
-
-  Future<void> deleteConversation(FirebaseConversationData conversation) async {
-    data = data.copyWith(
-      conversationList: data.conversationList.minus(conversation),
-    );
-    await runCatching(
+  Future<void> _fetchNotifications({required bool isInitialLoad}) async {
+    return runCatching(
       action: () async {
-        await _ref.sharedViewModel.deleteConversation(conversation);
+        data = data.copyWith(
+            notifications: data.notifications.copyWith(
+          exception: null,
+          isLoading: true,
+        ));
+        final output = await _ref.read(getNotificationsPagingExecutorProvider).execute(
+              isInitialLoad: isInitialLoad,
+            );
+        if (isInitialLoad) {
+          data = data.copyWith(
+            notifications: output,
+          );
+        } else {
+          data = data.copyWith(
+            notifications: data.notifications.copyWith(
+              data: [...data.notifications.data, ...output.data],
+              isLastPage: output.isLastPage,
+            ),
+          );
+        }
       },
       doOnError: (e) async {
-        data = data.copyWith(
-          conversationList: data.conversationList.plus(conversation),
-        );
+        data = data.copyWith(notifications: data.notifications.copyWith(exception: e));
       },
       handleLoading: false,
+      handleErrorWhen: (_) => false,
     );
   }
 
-  @override
-  void dispose() {
-    _conversationsSubscription?.cancel();
-    _conversationsSubscription = null;
-    super.dispose();
+  Future<void> refresh() async {
+    data = data.copyWith(
+      notifications: data.notifications.copyWith(
+        data: [],
+        exception: null,
+      ),
+    );
+    await fetchNotifications(isInitialLoad: true);
   }
 }

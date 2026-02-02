@@ -684,23 +684,21 @@ For implementation details, see [Custom Lint Implementation Guide](./custom_lint
 
 ### 37. missing_test_group
 
-- **Summary**: Test files must declare all required groups (default: "happy" and "unhappy").
+- **Summary**: Test file must have one `group()` per constructor (default + factory/named) from the corresponding source file. The lint counts constructors in the lib file and requires the test file to have the same number of groups with matching names (e.g. class name for default, factory name for factory).
 - **Example**:
   ```dart
-  // Incorrect - missing required groups
+  // Source: confirm_dialog.dart has ConfirmDialog (default), deleteAccount, logOut
+
+  // Incorrect - missing groups for deleteAccount and logOut
   void main() {
-    group('happy', () { ... }); // missing 'unhappy' group
+    group('ConfirmDialog', () { ... });
   }
 
-  // Correct - has required groups
+  // Correct - one group per constructor
   void main() {
-    group('happy', () {
-      // golden tests
-    });
-
-    group('unhappy', () {
-      // other tests
-    });
+    group('ConfirmDialog', () { ... });
+    group('deleteAccount', () { ... });
+    group('logOut', () { ... });
   }
   ```
 
@@ -719,3 +717,20 @@ For implementation details, see [Custom Lint Implementation Guide](./custom_lint
   prefs.setString(keyUserId, 'value');
   ```
 
+-### 39. incorrect_i18n_group_name
+-
+- **Summary**: Enforces that each screen file only accesses its allowed i18n group. By default the allowed group is derived from the snake_case file name (e.g. `upload_file_page.dart` → `t.uploadFile.*`) plus `t.common.*`. Some files (like `login_page.dart`) use a custom mapping (`t.login.*`).
+- **Example**:
+  ```dart
+  // Correct inside login_page.dart
+  CommonText(t.login.passwordLabel);
+  CommonText(t.common.ok);
+
+  // Incorrect inside login_page.dart
+  // expect_lint: incorrect_i18n_group_name
+  CommonText(t.home.title);
+
+  // Incorrect inside upload_file_page.dart
+  // expect_lint: incorrect_i18n_group_name
+  CommonText(t.uploadFile.uploadPhoto);
+  ```

@@ -2,8 +2,6 @@
 // ignore_for_file: avoid_hard_coded_colors
 import 'package:flutter/material.dart';
 
-import '../../../index.dart';
-
 class RoundedRectangleShimmer extends StatelessWidget {
   const RoundedRectangleShimmer({
     this.width,
@@ -21,10 +19,10 @@ class RoundedRectangleShimmer extends StatelessWidget {
     // ignore: prefer_common_widgets
     return Container(
       width: width,
-      height: height ?? 16.rps,
+      height: height ?? 16,
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(radius ?? 8.rps),
+        borderRadius: BorderRadius.circular(radius ?? 8),
       ),
     );
   }

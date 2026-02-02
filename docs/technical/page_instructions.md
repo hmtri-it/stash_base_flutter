@@ -18,7 +18,7 @@ All pages must use `CommonScaffold` as the root widget.
 @override
 Widget buildPage(BuildContext context, WidgetRef ref) {
   return CommonScaffold(
-    appBar: CommonAppBar.back(text: l10n.pageTitle),
+    appBar: CommonAppBar.back(text: t.page.pageTitle),
     body: YourContent(),
   );
 }
@@ -30,7 +30,7 @@ For detail pages, edit pages, or confirmation pages with long content, wrap with
 
 ```dart
 CommonScaffold(
-  appBar: CommonAppBar.back(text: l10n.editProfile),
+  appBar: CommonAppBar.back(text: t.profile.editProfile),
   body: SingleChildScrollView(
     child: Column(
       children: [

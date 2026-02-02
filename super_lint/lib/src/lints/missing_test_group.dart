@@ -5,10 +5,12 @@ class MissingTestGroup extends CommonLintRule<_MissingTestGroupOption> {
     CustomLintConfigs configs,
   ) : super(
           RuleConfig(
-              name: lintName,
-              configs: configs,
-              paramsParser: _MissingTestGroupOption.fromMap,
-              problemMessage: (_) => 'Test files must declare all required groups.'),
+            name: lintName,
+            configs: configs,
+            paramsParser: _MissingTestGroupOption.fromMap,
+            problemMessage: (_) =>
+                'Test file must have one group per constructor (default + factory/named) from the source file',
+          ),
         );
 
   static const String lintName = 'missing_test_group';
@@ -20,126 +22,130 @@ class MissingTestGroup extends CommonLintRule<_MissingTestGroupOption> {
     CustomLintContext context,
     String rootPath,
   ) async {
-    // Only check test files
-    if (!resolver.path.endsWith('_test.dart')) {
-      return;
-    }
-
     final code = this.code.copyWith(
           errorSeverity: parameters.severity ?? this.code.errorSeverity,
         );
+    final currentPath = resolver.path;
+    final relativeCurrentPath = relative(currentPath, from: rootPath).replaceAll(r'\', '/');
 
-    final groupDeclarations = <String>[];
-    dynamic mainFunctionNode;
+    // Only run on test files under test/widget_test
+    if (!relativeCurrentPath.startsWith(parameters.testFolderPrefix.replaceAll(r'\', '/')) ||
+        !currentPath.endsWith('_test.dart')) {
+      return;
+    }
 
-    context.registry.addFunctionDeclaration((node) {
-      if (node.name.lexeme == 'main') {
-        mainFunctionNode = node;
-      }
-    });
+    final libPath = _libPathFromTestPath(currentPath, rootPath);
+    final libFile = File(libPath);
+    if (!libFile.existsSync()) {
+      return;
+    }
 
-    context.registry.addMethodInvocation((node) {
-      if (node.methodName.name == 'group') {
-        if (node.argumentList.arguments.isNotEmpty &&
-            node.argumentList.arguments[0] is StringLiteral) {
-          final groupName = (node.argumentList.arguments[0] as StringLiteral).stringValue;
-          if (groupName != null) {
-            groupDeclarations.add(groupName);
-          }
+    final constructorNames = _parseConstructorNamesFromLib(libFile.readAsStringSync());
+    if (constructorNames.isEmpty) {
+      return;
+    }
+
+    final requiredNames = constructorNames.toSet();
+
+    context.registry.addCompilationUnit((unit) {
+      final collector = _GroupNameCollector();
+      unit.visitChildren(collector);
+      final collected = collector.names;
+      final missing = requiredNames.difference(collected);
+      final extra = collected.difference(requiredNames);
+      if (missing.isNotEmpty || extra.isNotEmpty) {
+        final messages = <String>[];
+        if (missing.isNotEmpty) {
+          messages.add('missing group(s): ${missing.join(', ')}');
         }
-      }
-    });
-
-    // Check after analyzing the entire file
-    context.addPostRunCallback(() {
-      if (mainFunctionNode == null) {
-        return;
-      }
-
-      final requiredGroups = parameters.requiredGroups;
-
-      // Check if all required groups are present
-      final missingGroups =
-          requiredGroups.where((groupName) => !groupDeclarations.contains(groupName)).toList();
-
-      if (missingGroups.isNotEmpty) {
-        final message = 'Missing required groups: ${missingGroups.join(', ')}';
-        reporter.atNode(mainFunctionNode, code.copyWith(problemMessage: message));
+        if (extra.isNotEmpty) {
+          messages.add(
+              'extra group(s): ${extra.join(', ')} (not in source: ${requiredNames.join(', ')})');
+        }
+        final errorCode = code.copyWith(
+          problemMessage: 'Test must have one group per constructor. ${messages.join('; ')}',
+        );
+        if (collector.firstGroupNode != null) {
+          reporter.atNode(collector.firstGroupNode!, errorCode);
+        } else {
+          reporter.atOffset(
+            offset: 0,
+            length: resolver.documentLength,
+            errorCode: errorCode,
+          );
+        }
       }
     });
   }
 
+  /// lib/ui/popup/confirm_dialog/confirm_dialog.dart from test/widget_test/ui/popup/confirm_dialog/confirm_dialog_test.dart
+  String _libPathFromTestPath(String testPath, String rootPath) {
+    final relativePath = relative(testPath, from: rootPath).replaceAll(r'\', '/');
+    final parts = relativePath.split('/');
+    final testFolderParts = parameters.testFolderPrefix.split('/');
+    int libStartIndex = -1;
+    for (var i = 0; i < parts.length; i++) {
+      if (i + testFolderParts.length <= parts.length &&
+          parts.sublist(i, i + testFolderParts.length).join('/') == testFolderParts.join('/')) {
+        libStartIndex = i + testFolderParts.length;
+        break;
+      }
+    }
+    if (libStartIndex == -1) return '';
+    final afterTest = parts.sublist(libStartIndex);
+    if (afterTest.isEmpty) return '';
+    final fileName = afterTest.last;
+    if (!fileName.endsWith('_test.dart')) return '';
+    final baseName = fileName.replaceFirst(RegExp(r'_test\.dart$'), '.dart');
+    final libParts = ['lib', ...afterTest.sublist(0, afterTest.length - 1), baseName];
+    return join(rootPath, libParts.join('/'));
+  }
+
+  /// Parse lib file content to get: public default constructor name (if any) + all factory constructor names.
+  /// Only adds class name when there is a public default/named constructor (e.g. "ConfirmDialog(" or "const ConfirmDialog(").
+  /// Private constructors (e.g. "ConfirmDialog._(") do not require a test group.
+  List<String> _parseConstructorNamesFromLib(String content) {
+    final names = <String>[];
+    final classMatch =
+        RegExp(r'class\s+(\w+)\s*(?:extends|implements|with|\{)').firstMatch(content);
+    if (classMatch != null) {
+      final className = classMatch.group(1)!;
+      // Only add class name if there is a public default constructor: "ClassName(" or "const ClassName("
+      // (not "ClassName._(" or "ClassName.name(" which are private or named)
+      final hasPublicDefault = RegExp(
+        r'(?:const\s+)?' + RegExp.escape(className) + r'\s*\(',
+      ).hasMatch(content);
+      if (hasPublicDefault) {
+        names.add(className);
+      }
+    }
+    // Factory: "factory ClassName.name("
+    for (final m in RegExp(r'factory\s+\w+\.(\w+)\s*\(').allMatches(content)) {
+      names.add(m.group(1)!);
+    }
+    return names;
+  }
+
   @override
-  List<Fix> getFixes() => [
-        _MissingTestGroupFix(config),
-      ];
+  List<Fix> getFixes() => [];
 }
 
-class _MissingTestGroupFix extends CommonQuickFix<_MissingTestGroupOption> {
-  _MissingTestGroupFix(super.config);
+class _GroupNameCollector extends RecursiveAstVisitor<void> {
+  final Set<String> names = {};
+  MethodInvocation? firstGroupNode;
 
   @override
-  void run(
-    CustomLintResolver resolver,
-    ChangeReporter reporter,
-    CustomLintContext context,
-    AnalysisError analysisError,
-    List<AnalysisError> others,
-  ) {
-    // Extract missing groups from error message
-    final errorMessage = analysisError.message;
-    final missingGroupsMatch = RegExp(r'Missing required groups: (.+)').firstMatch(errorMessage);
-    if (missingGroupsMatch == null) return;
-
-    final missingGroupsString = missingGroupsMatch.group(1);
-    if (missingGroupsString == null) return;
-
-    final missingGroups = missingGroupsString.split(', ').map((s) => s.trim()).toList();
-    if (missingGroups.isEmpty) return;
-
-    context.registry.addFunctionDeclaration((node) {
-      if (node.name.lexeme != 'main') return;
-      if (!analysisError.sourceRange.intersects(node.sourceRange)) return;
-
-      final changeBuilder = reporter.createChangeBuilder(
-        message: 'Add missing test groups',
-        priority: 80,
-      );
-
-      if (missingGroups.isNotEmpty) {
-        changeBuilder.addDartFileEdit((builder) {
-          // Find the main function body
-          final body = node.functionExpression.body;
-          if (body is BlockFunctionBody) {
-            final block = body.block;
-            final statements = block.statements;
-
-            // Find the position to insert new groups
-            int insertOffset;
-            if (statements.isNotEmpty) {
-              // Insert before the closing brace
-              insertOffset = block.rightBracket.offset;
-            } else {
-              // Empty main function - insert after opening brace
-              insertOffset = block.leftBracket.offset + 1;
-            }
-
-            // Build the missing groups code
-            final missingGroupsCode = missingGroups.map((groupName) {
-              return '''
-  group('$groupName', () {
-    
-  });''';
-            }).join('\n\n');
-
-            final insertText =
-                statements.isNotEmpty ? '\n\n$missingGroupsCode\n' : '\n$missingGroupsCode\n';
-
-            builder.addSimpleInsertion(insertOffset, insertText);
-          }
-        });
+  void visitMethodInvocation(MethodInvocation node) {
+    if (node.methodName.name == 'group' &&
+        node.argumentList.arguments.isNotEmpty &&
+        node.argumentList.arguments[0] is StringLiteral) {
+      firstGroupNode ??= node;
+      final value = (node.argumentList.arguments[0] as StringLiteral).stringValue;
+      if (value != null && value.isNotEmpty) {
+        names.add(value);
       }
-    });
+    }
+    super.visitMethodInvocation(node);
   }
 }
 
@@ -148,23 +154,19 @@ class _MissingTestGroupOption extends CommonLintParameter {
     super.excludes = const [],
     super.includes = const [],
     super.severity,
-    this.requiredGroups = _defaultRequiredGroups,
+    this.testFolderPrefix = _defaultTestFolderPrefix,
   });
 
-  final List<String> requiredGroups;
+  final String testFolderPrefix;
+
+  static const String _defaultTestFolderPrefix = 'test/widget_test';
 
   static _MissingTestGroupOption fromMap(Map<String, dynamic> map) {
     return _MissingTestGroupOption(
       excludes: safeCastToListString(map['excludes']),
       includes: safeCastToListString(map['includes']),
       severity: convertStringToErrorSeverity(map['severity']),
-      requiredGroups:
-          safeCastToListString(map['required_groups'], defaultValue: _defaultRequiredGroups),
+      testFolderPrefix: safeCast<String>(map['test_folder_prefix']) ?? _defaultTestFolderPrefix,
     );
   }
-
-  static const _defaultRequiredGroups = [
-    'design',
-    'others',
-  ];
 }

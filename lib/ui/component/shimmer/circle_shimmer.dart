@@ -2,8 +2,6 @@
 // ignore_for_file: avoid_hard_coded_colors
 import 'package:flutter/material.dart';
 
-import '../../../index.dart';
-
 class CircleShimmer extends StatelessWidget {
   const CircleShimmer({
     this.diameter,
@@ -16,8 +14,8 @@ class CircleShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     // ignore: prefer_common_widgets
     return Container(
-      width: diameter ?? 32.rps,
-      height: diameter ?? 32.rps,
+      width: diameter ?? 32,
+      height: diameter ?? 32,
       decoration: const BoxDecoration(
         color: Colors.black,
         shape: BoxShape.circle,

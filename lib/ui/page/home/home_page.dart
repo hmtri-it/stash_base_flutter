@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../index.dart';
@@ -19,205 +18,114 @@ class HomePage extends BasePage<HomeState,
 
   @override
   Widget buildPage(BuildContext context, WidgetRef ref) {
-    useEffect(
-      () {
-        Future.microtask(() {
-          ref.read(provider.notifier).init();
-        });
-
-        return () {};
-      },
-      [],
-    );
-
-    final email = ref.watch(currentUserProvider.select((value) => value.email));
-    final scrollController = useScrollController();
+    final notifications = ref.watch(provider.select((value) => value.data.notifications));
+    final isLoading = ref.watch(provider.select((value) => value.data.notifications.isLoading));
+    final hasError = ref.watch(provider.select((value) => value.data.notifications.hasError));
 
     return CommonScaffold(
-      hideKeyboardWhenTouchOutside: true,
+      shimmerEnabled: true,
+      appBar: CommonAppBar(
+        text: l10n.home,
+        leadingIcon: LeadingIcon.none,
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.only(
-                top: 16.rps,
-                left: 16.rps,
-                right: 16.rps,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Consumer(
-                      builder: (context, ref, child) {
-                        final isVipMember =
-                            ref.watch(currentUserProvider.select((value) => value.isVip));
-
-                        return Row(
-                          children: [
-                            AvatarView(text: email),
-                            SizedBox(width: 16.rps),
-                            Flexible(
-                              child: CommonText(
-                                email,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: style(
-                                  fontSize: 20.rps,
-                                  fontWeight: FontWeight.w500,
-                                  color: color.black,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 4.rps),
-                            Visibility(
-                              visible: isVipMember,
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(provider.notifier).refresh(),
+          child: InfiniteList(
+            itemCount: notifications.data.length,
+            hasReachedMax: notifications.isLastPage,
+            isLoading: isLoading,
+            hasError: hasError,
+            error: notifications.exception,
+            onFetchData: () {
+              ref.read(provider.notifier).fetchNotifications(
+                    isInitialLoad: notifications.data.isEmpty,
+                  );
+            },
+            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final notification = notifications.data[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: color.grey2,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: color.grey1),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (notification.image.isNotEmpty) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: CommonImage.network(
+                            url: notification.image,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __) => Container(
+                              width: 56,
+                              height: 56,
+                              color: color.grey2,
                               child: Icon(
-                                Icons.local_police,
-                                size: 20.rps,
-                                color: color.green1,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16.rps),
-            Padding(
-              padding: EdgeInsets.only(
-                left: 6.rps,
-                right: 6.rps,
-                bottom: 6.rps,
-              ),
-              child: Row(
-                children: [
-                  SizedBox(width: 12.rps),
-                  Expanded(
-                    child: CommonText(
-                      l10n.conversations,
-                      style: style(
-                        fontSize: 20.rps,
-                        fontWeight: FontWeight.w500,
-                        color: color.black,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => ref.read(appNavigatorProvider).push(AllUsersRoute(
-                          action: AllUsersPageAction.createNewConversation,
-                        )),
-                    icon: Icon(
-                      Icons.add,
-                      color: color.black,
-                      size: 24.rps,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.only(
-                left: 16.rps,
-                right: 16.rps,
-                bottom: 6.rps,
-              ),
-              child: SearchTextField(
-                onChanged: (value) => ref.read(provider.notifier).setKeyWord(value),
-              ),
-            ),
-            Expanded(
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final filteredConversations = ref.watch(filteredConversationsProvider);
-
-                  return CommonScrollbarWithIosStatusBarTapDetector(
-                    routeName: HomeRoute.name,
-                    controller: scrollController,
-                    child: ListView.separated(
-                      controller: scrollController,
-                      separatorBuilder: (context, index) => SizedBox(
-                        height: 1.rps,
-                        child: CommonDivider(indent: 68.rps),
-                      ),
-                      padding: EdgeInsets.zero,
-                      itemCount: filteredConversations.length,
-                      itemBuilder: (context, index) {
-                        final conversation = filteredConversations[index];
-                        final conversationName = ref.watch(
-                          conversationNameProvider(conversation.id),
-                        );
-                        return CommonInkWell(
-                          onTap: () {
-                            ref
-                                .read(appNavigatorProvider)
-                                .push(ChatRoute(conversation: conversation));
-                          },
-                          child: Dismissible(
-                            key: UniqueKey(),
-                            onDismissed: (direction) {
-                              ref.read(provider.notifier).deleteConversation(conversation);
-                            },
-                            confirmDismiss: (direction) async {
-                              return await ref.read(appNavigatorProvider).showDialog(
-                                    CommonPopup.confirmDialog(
-                                      message: l10n.deleteConversationConfirm,
-                                    ),
-                                  );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(left: 16.rps, right: 16.rps),
-                              child: Column(
-                                children: [
-                                  SizedBox(height: 16.rps),
-                                  Row(
-                                    children: [
-                                      AvatarView(
-                                        text: conversationName,
-                                        width: 36.rps,
-                                        height: 36.rps,
-                                      ),
-                                      SizedBox(width: 20.rps),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            CommonText(
-                                              conversationName,
-                                              style: style(
-                                                fontSize: 16.rps,
-                                                fontWeight: FontWeight.w500,
-                                                color: color.black,
-                                              ),
-                                            ),
-                                            if (conversation.lastMessage.isNotEmpty)
-                                              CommonText(
-                                                conversation.lastMessage,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: style(fontSize: 13.rps, color: color.black),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 16.rps),
-                                ],
+                                Icons.image_not_supported,
+                                color: color.grey1,
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (notification.title.isNotEmpty)
+                              CommonText(
+                                notification.title,
+                                style: style(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: color.black,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            if (notification.body.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              CommonText(
+                                notification.body,
+                                style: style(
+                                  fontSize: 14,
+                                  color: color.black2,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                            if (notification.createdAt.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              CommonText(
+                                notification.createdAt,
+                                style: style(
+                                  fontSize: 12,
+                                  color: color.grey1,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

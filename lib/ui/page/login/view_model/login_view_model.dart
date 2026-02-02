@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../index.dart';
@@ -33,36 +32,21 @@ class LoginViewModel extends BaseViewModel<LoginState> {
     await runCatching(
       action: () async {
         final email = data.email.trim();
-        final userId = await _ref.firebaseAuthService.signInWithEmailAndPassword(
-          email: email,
-          password: data.password,
-        );
+        final response = await _ref.read(appApiServiceProvider).login(
+              email: email,
+              password: data.password,
+            );
 
-        final user = await _ref.firebaseFirestoreService.getCurrentUser(userId);
-        final deviceId = await _ref.deviceHelper.deviceId;
-
-        if (user.deviceIds.isNotEmpty && !user.deviceIds.contains(deviceId)) {
-          await _ref.firebaseAuthService.signOut();
-          data = data.copyWith(onPageError: l10n.youHaveLoggedInOnAnotherDevice);
-
-          return;
-        }
-
-        final deviceToken = await _ref.sharedViewModel.deviceToken;
-
+        final deviceToken = await _ref.read(sharedViewModelProvider).deviceToken;
         Log.d('deviceToken: $deviceToken'.hardcoded);
 
         await Future.wait([
-          _ref.appPreferences.saveUserId(userId),
-          _ref.appPreferences.saveEmail(data.email),
-          _ref.appPreferences.saveIsLoggedIn(true),
-          _ref.firebaseFirestoreService.updateCurrentUser(userId: userId, data: {
-            FirebaseUserData.keyDeviceIds: [deviceId],
-            FirebaseUserData.keyDeviceTokens: FieldValue.arrayUnion([deviceToken]),
-          }),
+          _ref.read(appPreferencesProvider).saveAccessToken(response.accessToken),
+          _ref.read(appPreferencesProvider).saveRefreshToken(response.refreshToken),
+          _ref.read(appPreferencesProvider).saveIsLoggedIn(true),
         ]);
 
-        await _ref.nav.replaceAll([const HomeRoute()]);
+        await _ref.read(appNavigatorProvider).replaceAll([MainRoute()]);
       },
       handleErrorWhen: (_) => false,
       doOnError: (e) async {

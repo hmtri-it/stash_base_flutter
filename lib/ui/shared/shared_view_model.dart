@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../index.dart';
@@ -14,10 +13,7 @@ class SharedViewModel {
 
   Future<String> get deviceToken async {
     try {
-      final deviceToken = await _ref.firebaseMessagingService.deviceToken;
-      if (deviceToken != null) {
-        await _ref.appPreferences.saveDeviceToken(deviceToken);
-      }
+      final deviceToken = await _ref.read(firebaseMessagingServiceProvider).deviceToken;
 
       return deviceToken ?? '';
     } catch (e) {
@@ -27,55 +23,13 @@ class SharedViewModel {
   }
 
   Future<void> forceLogout() async {
+    // ignore: avoid_try_catch_in_shared_view_model
     try {
-      await _ref.appPreferences.clearCurrentUserData();
-      _ref.update<FirebaseUserData>(currentUserProvider, (state) => const FirebaseUserData());
-      await _ref.nav.replaceAll([const LoginRoute()]);
+      await _ref.read(appPreferencesProvider).clearCurrentUserData();
     } catch (e) {
-      Log.e('Force logout error: $e');
-
-      await _ref.nav.replaceAll([const LoginRoute()]);
+      Log.e('force logout error: $e', errorObject: e);
+    } finally {
+      await _ref.read(appNavigatorProvider).replaceAll([const LoginRoute()]);
     }
-  }
-
-  Future<void> logout() async {
-    try {
-      final deviceToken = await this.deviceToken;
-      final userId = _ref.appPreferences.userId;
-      await _ref.firebaseFirestoreService.updateCurrentUser(userId: userId, data: {
-        FirebaseUserData.keyDeviceIds: [],
-        FirebaseUserData.keyDeviceTokens: FieldValue.arrayRemove([deviceToken]),
-      });
-      await _ref.appPreferences.clearCurrentUserData();
-      await _ref.firebaseAuthService.signOut();
-      _ref.update<FirebaseUserData>(currentUserProvider, (state) => const FirebaseUserData());
-      await _ref.nav.replaceAll([const LoginRoute()]);
-    } catch (e) {
-      Log.e('Logout error: $e');
-
-      await _ref.nav.replaceAll([const LoginRoute()]);
-    }
-  }
-
-  /// Below code will be removed after running `make init`
-
-  List<FirebaseConversationUserData> getRenamedMembers({
-    required List<FirebaseConversationUserData> members,
-    required String conversationId,
-  }) {
-    return members
-        .map((e) => e.copyWith(
-              email: _ref.appPreferences.getUserNickname(
-                    conversationId: conversationId,
-                    memberId: e.userId,
-                  ) ??
-                  e.email,
-            ))
-        .toList();
-  }
-
-  Future<void> deleteConversation(FirebaseConversationData conversation) async {
-    await _ref.firebaseFirestoreService.deleteConversation(conversation.id);
-    await _ref.appDatabase.removeMessagesByConversationId(conversation.id);
   }
 }

@@ -28,15 +28,15 @@ class CustomLogInterceptor extends BaseInterceptor {
       if (options.data is FormData) {
         final data = options.data as FormData;
         if (data.fields.isNotEmpty) {
-          log.add('🌐 Fields: ${_prettyResponse(data.fields)}');
+          log.add('🌐 Fields: ${_limitLines(text: _prettyResponse(data.fields))}');
         }
         if (data.files.isNotEmpty) {
           log.add(
-            '🌐 Files: ${_prettyResponse(data.files.map((e) => MapEntry(e.key, 'File name: ${e.value.filename}, Content type: ${e.value.contentType}, Length: ${e.value.length}')))}',
+            '🌐 Files: ${_limitLines(text: _prettyResponse(data.files.map((e) => MapEntry(e.key, 'File name: ${e.value.filename}, Content type: ${e.value.contentType}, Length: ${e.value.length}'))))}',
           );
         }
       } else {
-        log.add('🌐 ${_prettyResponse(options.data)}');
+        log.add('🌐 ${_limitLines(text: _prettyResponse(options.data))}');
       }
     }
 
@@ -58,9 +58,10 @@ class CustomLogInterceptor extends BaseInterceptor {
     log.add(
       '🎉 ${response.requestOptions.method} ${response.requestOptions.uri}',
     );
-    log.add('🎉 Request Body: ${_prettyResponse(response.requestOptions.data)}');
+    log.add(
+        '🎉 Response Body: ${_limitLines(text: _prettyResponse(response.requestOptions.data), maxLines: 100)}');
     log.add('🎉 Success Code: ${response.statusCode}');
-    log.add('🎉 ${_prettyResponse(response.data)}');
+    log.add('🎉 ${_limitLines(text: _prettyResponse(response.data), maxLines: 150)}');
 
     Log.d(log.join('\n'));
     handler.next(response);
@@ -88,5 +89,13 @@ class CustomLogInterceptor extends BaseInterceptor {
   // ignore: avoid-dynamic
   String _prettyResponse(dynamic data) {
     return Log.prettyJson(data);
+  }
+
+  String _limitLines({required String text, int maxLines = 150}) {
+    final lines = text.split('\n');
+    if (lines.length <= maxLines) {
+      return text;
+    }
+    return '${lines.take(maxLines).join('\n')}\n... (truncated ${lines.length - maxLines} lines)';
   }
 }

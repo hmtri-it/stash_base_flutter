@@ -9,6 +9,7 @@ dependencies:
   flutter:
     sdk: flutter
 
+  freezed_annotation: any
 dev_dependencies:
   custom_lint: 0.8.0
   super_lint:

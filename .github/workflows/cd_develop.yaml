@@ -6,7 +6,7 @@ on:
 
 env:
   JAVA_VERSION: "12.x"
-  FLUTTER_VERSION: "3.35.4"
+  FLUTTER_VERSION: "3.38.7"
   TESTER_GROUPS: "testers"
 
   # Android

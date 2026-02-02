@@ -2,7 +2,7 @@
 
 ### Requirements
 
-- Flutter SDK: 3.35.4
+- Flutter SDK: 3.38.7
 - CocoaPods: 1.16.2
 - JVM: 17+
 

@@ -14,11 +14,6 @@ enum ScreenName {
     screenEventPrefix: 'home',
     screenClass: 'HomePage',
   ),
-  loadMoreExamplePage(
-    screenName: 'Load More Example Page',
-    screenEventPrefix: 'load_more_example',
-    screenClass: 'LoadMoreExamplePage',
-  ),
   loginPage(
     screenName: 'Login Page',
     screenEventPrefix: 'login',
@@ -34,20 +29,10 @@ enum ScreenName {
     screenEventPrefix: 'my_profile',
     screenClass: 'MyProfilePage',
   ),
-  registerPage(
-    screenName: 'Register Page',
-    screenEventPrefix: 'register',
-    screenClass: 'RegisterPage',
-  ),
   renameConversationPage(
     screenName: 'Rename Conversation Page',
     screenEventPrefix: 'rename_conversation',
     screenClass: 'RenameConversationPage',
-  ),
-  settingPage(
-    screenName: 'Setting Page',
-    screenEventPrefix: 'setting',
-    screenClass: 'SettingPage',
   ),
   splashPage(
     screenName: 'Splash Page',

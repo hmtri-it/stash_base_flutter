@@ -6,12 +6,8 @@ part 'paging_data_response.g.dart';
 @Freezed(genericArgumentFactories: true)
 sealed class PagingDataResponse<T> with _$PagingDataResponse<T> {
   const factory PagingDataResponse({
-    @JsonKey(name: 'results') List<T>? results,
-    @JsonKey(name: 'page') int? page,
-    @JsonKey(name: 'offset') int? offset,
-    @JsonKey(name: 'total') int? total,
-    @JsonKey(name: 'next') int? next,
-    @JsonKey(name: 'prev') int? prev,
+    @JsonKey(name: 'data') List<T>? data,
+    @JsonKey(name: 'pagination') Pagination? pagination,
   }) = _PagingDataResponse<T>;
 
   factory PagingDataResponse.fromJson(
@@ -19,4 +15,15 @@ sealed class PagingDataResponse<T> with _$PagingDataResponse<T> {
     T Function(Object?) fromJsonT,
   ) =>
       _$PagingDataResponseFromJson(json, fromJsonT);
+}
+
+@freezed
+sealed class Pagination with _$Pagination {
+  factory Pagination({
+    @JsonKey(name: 'current_page') int? page,
+    @JsonKey(name: 'per_page') int? offset,
+    @JsonKey(name: 'total_item') int? total,
+    @JsonKey(name: 'has_more') bool? hasMore,
+  }) = _Pagination;
+  factory Pagination.fromJson(Map<String, dynamic> json) => _$PaginationFromJson(json);
 }

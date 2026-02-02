@@ -6,18 +6,10 @@ custom_lint:
   rules:
     - prefer_named_parameters:
       threshold: 2
-    - incorrect_todo_comment:
-      severity: error
     - prefer_is_empty_string:
     - prefer_is_not_empty_string:
     - avoid_unnecessary_async_function:
     - prefer_async_await:
-    - prefer_lower_case_test_description:
-      test_methods:
-        - method_name: "test"
-          param_name: "description"
-        - method_name: "blocTest"
-          param_name: "desc"
     - test_folder_must_mirror_lib_folder:
       lib_folder_path: "lib/test_folder_must_mirror_lib_folder_test/lib"
       test_folder_paths:
@@ -33,23 +25,10 @@ custom_lint:
         - "Base"
         - "Abstract"
     - prefer_importing_index_file:
-    - missing_expanded_or_flexible:
     - avoid_using_text_style_constructor_directly:
     - util_functions_must_be_static:
       utils_folder_path: "lib/util_functions_must_be_static_test/utils"
     - missing_run_catching:
-    - avoid_using_if_else_with_enums:
-    - avoid_nested_conditions:
-      acceptable_level: 3
-    - missing_log_in_catch_block:
-      class_name: "Log"
-      methods:
-        - "severe"
-        - "warning"
-        - "info"
-        - "debug"
-        - "error"
-    - missing_extension_method_for_events:
     - missing_common_scrollbar:
       common_scrollbar_widget_name: "CommonScrollbar"
     - avoid_dynamic:
@@ -71,14 +50,7 @@ custom_lint:
       widget_folders:
         - "lib/missing_golden_test_test/lib"
       test_folder: "lib/missing_golden_test_test/test"
-    - invalid_test_group_name:
-      valid_group_names:
-        - "design"
-        - "others"
-      includes:
-        - "lib/invalid_test_group_name_test/**/*.dart"
     - avoid_using_datetime_now:
-    - empty_test_group:
     - incorrect_golden_image_name:
       severity: error
       excludes:
@@ -86,8 +58,4 @@ custom_lint:
       includes:
         - "**/*_test.dart"
     - missing_test_group:
-      required_groups:
-        - "design"
-        - "others"
-      includes:
-        - "lib/missing_test_group_test/test_test.dart"
+      test_folder_prefix: "test/widget_test"

@@ -1,238 +1,115 @@
-// ignore_for_file: variable_type_mismatch
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nalsflutter/index.dart';
-import 'package:state_notifier_test/state_notifier_test.dart';
 
 import '../../../../../common/index.dart';
 
+class MockGetNotificationsPagingExecutor extends Mock implements GetNotificationsPagingExecutor {}
+
 void main() {
   late HomeViewModel homeViewModel;
+  late MockGetNotificationsPagingExecutor mockPagingExecutor;
 
   setUp(() {
+    mockPagingExecutor = MockGetNotificationsPagingExecutor();
+    when(() => ref.read(getNotificationsPagingExecutorProvider)).thenReturn(mockPagingExecutor);
     homeViewModel = HomeViewModel(ref);
   });
 
-  group('mapToConversationMembers', () {
-    test('when `conversations` is not empty', () {
-      const conversation1 = FirebaseConversationData(
-        id: '1',
-        members: [
-          FirebaseConversationUserData(userId: '1', email: 'email1'),
-          FirebaseConversationUserData(userId: '2', email: 'email2'),
-        ],
-      );
-      const conversation2 = FirebaseConversationData(
-        id: '2',
-        members: [
-          FirebaseConversationUserData(userId: '3', email: 'email3'),
-          FirebaseConversationUserData(userId: '4', email: 'email4'),
-        ],
-      );
-      const conversations = [conversation1, conversation2];
-      const expected = {
-        '1': [
-          FirebaseConversationUserData(userId: '1', email: 'nickname1'),
-          FirebaseConversationUserData(userId: '2', email: 'email2'),
-        ],
-        '2': [
-          FirebaseConversationUserData(userId: '3', email: 'nickname3'),
-          FirebaseConversationUserData(userId: '4', email: 'nickname4'),
-        ],
-      };
-
-      when(() => sharedViewModel.getRenamedMembers(
-            members: conversation1.members,
-            conversationId: conversation1.id,
-          )).thenReturn(const [
-        FirebaseConversationUserData(userId: '1', email: 'nickname1'),
-        FirebaseConversationUserData(userId: '2', email: 'email2'),
-      ]);
-      when(() => sharedViewModel.getRenamedMembers(
-            members: conversation2.members,
-            conversationId: conversation2.id,
-          )).thenReturn(const [
-        FirebaseConversationUserData(userId: '3', email: 'nickname3'),
-        FirebaseConversationUserData(userId: '4', email: 'nickname4'),
-      ]);
-
-      final result = homeViewModel.mapToConversationMembers(conversations);
-
-      expect(result, expected);
-    });
-
-    test('when `conversations` is empty', () {
-      const conversations = <FirebaseConversationData>[];
-      const expected = <String, List<FirebaseConversationUserData>>{};
-
-      final result = homeViewModel.mapToConversationMembers(conversations);
-
-      expect(result, expected);
-    });
-  });
-
-  group('listenToConversations', () {
-    group('test', () {
-      final seed = _homeState(const HomeState());
-
-      stateNotifierTest(
-        'when `getConversationsStream` does not emit any events',
-        seed: () => [seed],
-        setUp: () {
-          const userId = 'abc12';
-          when(() => appPreferences.userId).thenReturn(userId);
-          when(() => firebaseFirestoreService.getConversationsStream(userId))
-              .thenAnswer((_) => Stream.fromIterable([]));
-        },
-        actions: (vm) => vm.listenToConversations(),
-        expect: () {
-          return [seed];
-        },
-        build: () => homeViewModel,
-      );
-    });
-
-    group('test', () {
-      const conversation1 = FirebaseConversationData(
-        id: '1',
-        members: [
-          FirebaseConversationUserData(userId: '1', email: 'email1'),
-          FirebaseConversationUserData(userId: '2', email: 'email2'),
-        ],
-      );
-      const conversation2 = FirebaseConversationData(
-        id: '2',
-        members: [
-          FirebaseConversationUserData(userId: '3', email: 'email3'),
-          FirebaseConversationUserData(userId: '4', email: 'email4'),
-        ],
-      );
-      final seed = _homeState(const HomeState());
-
-      stateNotifierTest(
-        'when `getConversationsStream` emits events',
-        seed: () => [seed],
-        setUp: () {
-          const userId = 'abc12';
-          when(() => appPreferences.userId).thenReturn(userId);
-          when(() => firebaseFirestoreService.getConversationsStream(userId))
-              .thenAnswer((_) => Stream.fromIterable([
-                    const [conversation1, conversation2],
-                  ]));
-        },
-        actions: (vm) => vm.listenToConversations(),
-        expect: () {
-          final state1 = seed.copyWithData(conversationList: [conversation1, conversation2]);
-          return [seed, state1];
-        },
-        verify: (vm) {
-          verify(() => conversationMembersMapStateController.update(any())).called(1);
-        },
-        build: () => homeViewModel,
-      );
-    });
-  });
-
-  group('deleteConversation', () {
-    group('test', () {
-      const conversation1 = FirebaseConversationData(id: '1');
-      const conversation2 = FirebaseConversationData(id: '2');
-      final seed = _homeState(
-        const HomeState(
-          conversationList: [
-            conversation1,
-            conversation2,
+  group('fetchNotifications', () {
+    group('happy', () {
+      test('when initial load succeeds', () async {
+        const dummyNotifications = LoadMoreOutput<NotificationData>(
+          data: [
+            NotificationData(id: 1, title: 'Title 1', body: 'Body 1'),
           ],
-        ),
-      );
+          isLastPage: false,
+          total: 10,
+        );
+        when(() => mockPagingExecutor.execute(isInitialLoad: true))
+            .thenAnswer((_) async => dummyNotifications);
 
-      stateNotifierTest(
-        'when `conversationList` contains `conversation`',
-        seed: () => [seed],
-        setUp: () {
-          when(() => sharedViewModel.deleteConversation(conversation1)).thenAnswer((_) async => {});
-        },
-        actions: (vm) => vm.deleteConversation(conversation1),
-        expect: () {
-          final state1 = seed.copyWithData(
-            conversationList: const [conversation2],
-          );
-          return [seed, state1];
-        },
-        build: () => homeViewModel,
-      );
+        await homeViewModel.fetchNotifications(isInitialLoad: true);
+
+        expect(homeViewModel.data.notifications.data, dummyNotifications.data);
+        expect(homeViewModel.data.notifications.isLastPage, false);
+        expect(homeViewModel.data.notifications.exception, isNull);
+        verify(() => mockPagingExecutor.execute(isInitialLoad: true)).called(1);
+      });
+
+      test('when load more succeeds', () async {
+        homeViewModel = HomeViewModel(ref);
+        when(() => ref.read(getNotificationsPagingExecutorProvider)).thenReturn(mockPagingExecutor);
+        const initialData = LoadMoreOutput<NotificationData>(
+          data: [NotificationData(id: 1, title: 'A', body: 'B')],
+          isLastPage: false,
+          total: 5,
+        );
+        when(() => mockPagingExecutor.execute(isInitialLoad: false))
+            .thenAnswer((_) async => const LoadMoreOutput<NotificationData>(
+                  data: [
+                    NotificationData(id: 2, title: 'Title 2', body: 'Body 2'),
+                  ],
+                  isLastPage: true,
+                  total: 5,
+                ));
+
+        homeViewModel.data = homeViewModel.data.copyWith(
+          notifications: initialData,
+        );
+        await homeViewModel.fetchNotifications(isInitialLoad: false);
+
+        expect(homeViewModel.data.notifications.data.length, 2);
+        expect(homeViewModel.data.notifications.isLastPage, true);
+        verify(() => mockPagingExecutor.execute(isInitialLoad: false)).called(1);
+      });
     });
 
-    group('test', () {
-      const conversation1 = FirebaseConversationData(id: '1');
-      const conversation2 = FirebaseConversationData(id: '2');
-      final seed = _homeState(
-        const HomeState(conversationList: [conversation2]),
-      );
+    group('unhappy', () {
+      test('when executor throws', () async {
+        final dummyException = RemoteException(
+          kind: RemoteExceptionKind.network,
+        );
+        when(() => mockPagingExecutor.execute(isInitialLoad: true)).thenThrow(dummyException);
 
-      stateNotifierTest(
-        'when `conversationList` does not contain `conversation`',
-        seed: () => [seed],
-        setUp: () {
-          when(() => sharedViewModel.deleteConversation(conversation1)).thenAnswer((_) async => {});
-        },
-        actions: (vm) => vm.deleteConversation(conversation1),
-        expect: () {
-          return [seed, seed];
-        },
-        build: () => homeViewModel,
-      );
-    });
+        await homeViewModel.fetchNotifications(isInitialLoad: true);
 
-    group('test', () {
-      const conversation1 = FirebaseConversationData(id: '1');
-      const conversation2 = FirebaseConversationData(id: '2');
-      final seed = _homeState(
-        const HomeState(
-          conversationList: [
-            conversation1,
-            conversation2,
-          ],
-        ),
-      );
-      final exception = AppUncaughtException(rootException: Exception());
-
-      stateNotifierTest(
-        'when `deleteConversation` failed',
-        seed: () => [seed],
-        setUp: () {
-          when(() => sharedViewModel.deleteConversation(conversation1)).thenThrow(exception);
-        },
-        actions: (vm) => vm.deleteConversation(conversation1),
-        expect: () {
-          final state1 = seed.copyWithData(
-            conversationList: const [conversation2],
-          );
-          final state2 =
-              state1.copyWithData(conversationList: const [conversation2, conversation1]);
-          final state3 = state2.copyWith(appException: exception);
-          return [seed, state1, state2, state3];
-        },
-        build: () => homeViewModel,
-      );
+        expect(
+          homeViewModel.data.notifications.exception,
+          isA<RemoteException>(),
+        );
+        verify(() => mockPagingExecutor.execute(isInitialLoad: true)).called(1);
+      });
     });
   });
-}
 
-CommonState<HomeState> _homeState(HomeState data) => CommonState(data: data);
+  group('refresh', () {
+    group('happy', () {
+      test('when refresh clears data and fetches initial load', () async {
+        const dummyOutput = LoadMoreOutput<NotificationData>(
+          data: [NotificationData(id: 1, title: 'R', body: 'R')],
+          isLastPage: true,
+          total: 1,
+        );
+        when(() => mockPagingExecutor.execute(isInitialLoad: true))
+            .thenAnswer((_) async => dummyOutput);
 
-extension HomeStateExt on CommonState<HomeState> {
-  CommonState<HomeState> copyWithData({
-    String? keyword,
-    List<FirebaseConversationData>? conversationList,
-  }) {
-    return copyWith(
-      data: data.copyWith(
-        keyword: keyword ?? data.keyword,
-        conversationList: conversationList ?? data.conversationList,
-      ),
-    );
-  }
+        await homeViewModel.refresh();
+
+        expect(homeViewModel.data.notifications.data, dummyOutput.data);
+        verify(() => mockPagingExecutor.execute(isInitialLoad: true)).called(1);
+      });
+    });
+
+    group('unhappy', () {
+      test('when fetch after refresh fails', () async {
+        when(() => mockPagingExecutor.execute(isInitialLoad: true))
+            .thenThrow(RemoteException(kind: RemoteExceptionKind.timeout));
+
+        await homeViewModel.refresh();
+
+        expect(homeViewModel.data.notifications.exception, isNotNull);
+      });
+    });
+  });
 }

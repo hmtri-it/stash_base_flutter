@@ -12,13 +12,26 @@ class FirebaseMessagingService {
 
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
-  Future<String?> get deviceToken => _messaging.getToken();
+  Future<String?> get deviceToken async {
+    try {
+      final deviceToken = await _messaging.getToken();
+
+      return deviceToken;
+    } catch (e) {
+      Log.e('Error getting device token: $e');
+      return null;
+    }
+  }
 
   Stream<RemoteMessage> get onMessage => FirebaseMessaging.onMessage;
 
   Stream<RemoteMessage> get onMessageOpenedApp => FirebaseMessaging.onMessageOpenedApp;
 
   Future<RemoteMessage?> get initialMessage => _messaging.getInitialMessage();
+
+  Future<void> deleteToken() async {
+    await _messaging.deleteToken();
+  }
 
   Future<void> subscribeToTopic(String topic) async {
     Log.d('Subscribing to topic: $topic');

@@ -22,7 +22,7 @@ void _createInitProjectFile(String folder) {
 ```json
 {
   "common": {
-    "flutterVersion": "3.35.4",
+    "flutterVersion": "3.38.7",
     "projectCode": "NFT"
   },
   "fastlane": {

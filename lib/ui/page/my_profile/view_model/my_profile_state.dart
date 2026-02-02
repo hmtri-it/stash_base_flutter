@@ -6,8 +6,10 @@ import '../../../../index.dart';
 part 'my_profile_state.freezed.dart';
 
 @freezed
-class MyProfileState extends BaseState with _$MyProfileState {
+sealed class MyProfileState extends BaseState with _$MyProfileState {
   const MyProfileState._();
 
-  const factory MyProfileState() = _MyProfileState;
+  const factory MyProfileState({
+    @Default(UserData()) UserData userData,
+  }) = _MyProfileState;
 }

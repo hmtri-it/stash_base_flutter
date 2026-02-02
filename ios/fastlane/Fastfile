@@ -20,23 +20,39 @@ Dotenv.load(File.expand_path('../..', __dir__) + '/.env.default')
 default_platform(:ios)
 
 platform :ios do
-  # secrets & common configs
-  ISSUER_ID = ENV["ISSUER_ID"]
-  SLACK_HOOKS_URL = ENV["SLACK_HOOKS_URL"]
-  MENTIONS = ENV["MENTIONS"] || "@channel"
-  MESSAGE = ENV["MESSAGE"] || "Xin các anh chị tester nhẹ tay giúp!"
+  # secrets & common configs (from .env.default)
+  SLACK_HOOKS_URL_SUCCESS = ENV["SLACK_HOOKS_URL_SUCCESS"]
+  SLACK_HOOKS_URL_ERROR = ENV["SLACK_HOOKS_URL_ERROR"]
+  MENTIONS_SUCCESS = ENV["MENTIONS_SUCCESS"] || "@channel"
+  MENTIONS_ERROR = ENV["MENTIONS_ERROR"] || "@minhnt3"
   DEV_FLAVOR = ENV["DEV_FLAVOR"] || "develop"
   QA_FLAVOR = ENV["QA_FLAVOR"] || "qa"
   STG_FLAVOR = ENV["STG_FLAVOR"] || "staging"
+  PROD_FLAVOR = ENV["PROD_FLAVOR"] || "production"
 
-  # config TestFlight
-  TEST_FLIGHT_EXTERNAL_GROUPS = "testers"
-  TEAM_ID = "AB69DU2Z36"
-  KEY_ID = "5654J275D7"
-  KEY_FILEPATH = "./AuthKey_5654J275D7.p8"
-  DEV_APP_STORE_ID = "6478853077"
-  QA_APP_STORE_ID = "6478853077"
-  STG_APP_STORE_ID = "6478853077"
+  # App Store IDs (from .env.default)
+  DEV_APP_STORE_ID = ENV["DEV_APP_STORE_ID"]
+  QA_APP_STORE_ID = ENV["QA_APP_STORE_ID"]
+  STG_APP_STORE_ID = ENV["STG_APP_STORE_ID"]
+  PROD_APP_STORE_ID = ENV["PROD_APP_STORE_ID"]
+
+  # Team IDs (from .env.default)
+  QA_TEAM_ID = ENV["QA_TEAM_ID"]
+  PROD_TEAM_ID = ENV["PROD_TEAM_ID"]
+
+  # App Store Connect API Key (from .env.default)
+  QA_KEY_ID = ENV["QA_KEY_ID"]
+  PROD_KEY_ID = ENV["PROD_KEY_ID"]
+  QA_KEY_FILEPATH = ENV["QA_KEY_FILEPATH"]
+  PROD_KEY_FILEPATH = ENV["PROD_KEY_FILEPATH"]
+  QA_ISSUER_ID = ENV["QA_ISSUER_ID"]
+  PROD_ISSUER_ID = ENV["PROD_ISSUER_ID"]
+
+  # TestFlight external groups (from .env.default)
+  DEV_TEST_FLIGHT_EXTERNAL_GROUPS = ENV["DEV_TEST_FLIGHT_EXTERNAL_GROUPS"] || "testers"
+  QA_TEST_FLIGHT_EXTERNAL_GROUPS = ENV["QA_TEST_FLIGHT_EXTERNAL_GROUPS"] || "testers"
+  STG_TEST_FLIGHT_EXTERNAL_GROUPS = ENV["STG_TEST_FLIGHT_EXTERNAL_GROUPS"] || "testers"
+  PROD_TEST_FLIGHT_EXTERNAL_GROUPS = ENV["PROD_TEST_FLIGHT_EXTERNAL_GROUPS"] || "testers"
 
   # constants for xcconfig
   BUILD_NUMBER_KEY = "FLUTTER_BUILD_NUMBER"
@@ -60,6 +76,11 @@ platform :ios do
     increase_version_and_build_and_deploy_to_test_flight(STG_FLAVOR)
   end
 
+  desc "Production: Increase version, build & deploy app to TestFlight"
+  lane :increase_version_build_and_up_testflight_production do
+    increase_version_and_build_and_deploy_to_test_flight(PROD_FLAVOR)
+  end
+
   def increase_version_and_build_and_deploy_to_test_flight(flavor)
     begin
       # Get build info based on flavor
@@ -70,16 +91,16 @@ platform :ios do
 
       # Fetch the latest build number from TestFlight of the current version name
       api_key = app_store_connect_api_key(
-        key_id: KEY_ID,
-        issuer_id: ISSUER_ID,
-        key_filepath: KEY_FILEPATH,
+        key_id: get_key_id(flavor),
+        issuer_id: get_issuer_id(flavor),
+        key_filepath: get_key_filepath(flavor),
         duration: 1200, # optional (maximum 1200)
         in_house: false # optional but may be required if using match/sigh
       )
       version_name = get_version_name_of_pubspec()
       latest_release = latest_testflight_build_number(
         api_key: api_key,
-        team_id: TEAM_ID,
+        team_id: get_team_id(flavor),
         app_identifier: bundle_id,
         version: version_name
       )
@@ -104,7 +125,7 @@ platform :ios do
       # Send Slack notification
       version = "#{version_name}(#{new_build_number})"
       changelog = get_changelog()
-      send_slack("#{MENTIONS} *Test Flight iOS #{flavor} #{version}*\n*Release notes:* #{changelog}\n#{MESSAGE}")
+      send_slack("#{MENTIONS_SUCCESS} *Deployed onto #{flavor} Environment. Test Flight iOS #{version}*\n*Release notes:* #{changelog}")
     rescue => exception
       error(exception)
     end
@@ -118,6 +139,8 @@ platform :ios do
         sh("cd ../.. && make build_qa_ipa")
       elsif flavor == STG_FLAVOR
         sh("cd ../.. && make build_stg_ipa")
+      elsif flavor == PROD_FLAVOR
+        sh("cd ../.. && make build_prod_ipa")
       else
         raise "flavor #{flavor} is invalid"
       end
@@ -129,9 +152,9 @@ platform :ios do
   def deploy_to_test_flight(bundle_id, app_store_id, ipa_path, xcconfig, flavor)
     begin
       api_key = app_store_connect_api_key(
-        key_id: KEY_ID,
-        issuer_id: ISSUER_ID,
-        key_filepath: KEY_FILEPATH,
+        key_id: get_key_id(flavor),
+        issuer_id: get_issuer_id(flavor),
+        key_filepath: get_key_filepath(flavor),
         duration: 1200, # optional (maximum 1200)
         in_house: false # optional but may be required if using match/sigh
       )
@@ -142,9 +165,9 @@ platform :ios do
         ipa: ipa_path,
         distribute_external: true,
         notify_external_testers: true,
-        groups: TEST_FLIGHT_EXTERNAL_GROUPS,
+        groups: get_test_flight_groups(flavor),
         apple_id: app_store_id,
-        itc_provider: TEAM_ID
+        itc_provider: get_team_id(flavor)
       )
     rescue => exception
       error(exception)
@@ -159,6 +182,39 @@ platform :ios do
         return QA_APP_STORE_ID
       when STG_FLAVOR
         return STG_APP_STORE_ID
+      when PROD_FLAVOR
+        return PROD_APP_STORE_ID
+      else
+        raise "Unknown flavor: #{flavor}"
+    end
+  end
+
+  def get_team_id(flavor)
+    flavor == PROD_FLAVOR ? PROD_TEAM_ID : QA_TEAM_ID
+  end
+
+  def get_key_id(flavor)
+    flavor == PROD_FLAVOR ? PROD_KEY_ID : QA_KEY_ID
+  end
+
+  def get_key_filepath(flavor)
+    flavor == PROD_FLAVOR ? PROD_KEY_FILEPATH : QA_KEY_FILEPATH
+  end
+
+  def get_issuer_id(flavor)
+    flavor == PROD_FLAVOR ? PROD_ISSUER_ID : QA_ISSUER_ID
+  end
+
+  def get_test_flight_groups(flavor)
+    case flavor
+      when DEV_FLAVOR
+        return DEV_TEST_FLIGHT_EXTERNAL_GROUPS
+      when QA_FLAVOR
+        return QA_TEST_FLIGHT_EXTERNAL_GROUPS
+      when STG_FLAVOR
+        return STG_TEST_FLIGHT_EXTERNAL_GROUPS
+      when PROD_FLAVOR
+        return PROD_TEST_FLIGHT_EXTERNAL_GROUPS
       else
         raise "Unknown flavor: #{flavor}"
     end
@@ -207,13 +263,13 @@ platform :ios do
     slack(
       message: message,
       success: success,
-      slack_url: SLACK_HOOKS_URL,
+      slack_url: success ? SLACK_HOOKS_URL_SUCCESS : SLACK_HOOKS_URL_ERROR,
       link_names: true,
       default_payloads: [:git_branch, :lane]
     )
   end
 
   def error(exception)
-    send_slack("#{MENTIONS} Build failed: #{exception.to_s}", false)
+    send_slack("#{MENTIONS_ERROR} Build failed: #{exception.to_s}", false)
   end
 end
