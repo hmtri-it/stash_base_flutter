@@ -18,6 +18,7 @@ export 'common/helper/local_push_notification_helper.dart';
 export 'common/helper/package_helper.dart';
 export 'common/helper/permission_helper.dart';
 export 'common/hook/use_back_blocker.dart';
+export 'common/hook/use_focus_node_refocus_on_resume.dart';
 export 'common/type/big_decimal.dart';
 export 'common/type/result.dart';
 export 'common/type/typedef.dart';
