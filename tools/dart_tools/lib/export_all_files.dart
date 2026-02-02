@@ -12,6 +12,12 @@ final List<String> excludes = [
   "**/generated/intl/*.dart"
 ];
 
+/// Files to include even if they match [excludes] (exceptions).
+/// Use forward slashes; supports exact path or glob (e.g. "generated/app_string.g.dart" or "generated/*.g.dart").
+final List<String> includes = [
+  'generated/app_string.g.dart',
+];
+
 void main(List<String> args) {
   if (args.isEmpty) {
     print(
@@ -54,7 +60,7 @@ void main(List<String> args) {
   }
 
   // Get all dart files
-  final dartFiles = _getDartFiles(libPath, excludes, outputFile);
+  final dartFiles = _getDartFiles(libPath, excludes, includes, outputFile);
 
   if (dartFiles.isEmpty) {
     print('Warning: No dart files found in $libPath');
@@ -125,12 +131,23 @@ void main(List<String> args) {
   }
 }
 
-List<String> _getDartFiles(String libPath, List<String> excludes, String outputFile) {
+List<String> _getDartFiles(
+  String libPath,
+  List<String> excludes,
+  List<String> includes,
+  String outputFile,
+) {
   final libDir = Directory(libPath);
   final dartFiles = <String>[];
 
   // Convert exclude patterns to Glob objects
   final excludeGlobs = excludes.map((pattern) => Glob(pattern)).toList();
+  // Convert include patterns to Glob objects (support both exact path and glob)
+  final includeGlobs = includes.map((p) => Glob(p)).toList();
+  final includeExactPaths =
+      includes.where((p) => !p.contains('*')).map((p) => p.replaceAll(r'\', '/')).toList();
+
+  final libDirPath = path.absolute(path.normalize(libPath));
 
   // Get all dart files recursively
   final allFiles = libDir
@@ -146,10 +163,19 @@ List<String> _getDartFiles(String libPath, List<String> excludes, String outputF
       continue;
     }
 
-    // Check if file should be excluded
-    final relativePath = path.relative(filePath);
-    bool shouldExclude = false;
+    final relativePath = path.relative(path.normalize(filePath), from: libDirPath);
+    final relativePathSlash = relativePath.replaceAll(r'\', '/');
 
+    // Check if file is in includes (exception) -> always include
+    final isIncluded = includeExactPaths.contains(relativePathSlash) ||
+        includeGlobs.any((g) => g.matches(relativePathSlash) || g.matches(relativePath));
+    if (isIncluded) {
+      dartFiles.add(filePath);
+      continue;
+    }
+
+    // Check if file should be excluded
+    bool shouldExclude = false;
     for (final glob in excludeGlobs) {
       if (glob.matches(relativePath) || glob.matches(filePath)) {
         shouldExclude = true;

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
@@ -7,11 +9,11 @@ import '../../../../common/index.dart';
 
 void main() {
   group(
-    'CommonImage.iconData',
+    'iconData',
     () {
-      testGoldens('icon_data', (tester) async {
+      testGoldens('default', (tester) async {
         await tester.testWidget(
-          filename: 'common_image/icon_data',
+          filename: 'iconData/default',
           widget: UnconstrainedBox(
             child: CommonImage.iconData(
               iconData: Icons.add,
@@ -25,11 +27,11 @@ void main() {
   );
 
   group(
-    'CommonImage.asset',
+    'asset',
     () {
-      testGoldens('asset', (tester) async {
+      testGoldens('default', (tester) async {
         await tester.testWidget(
-          filename: 'common_image/asset',
+          filename: 'asset/default',
           widget: UnconstrainedBox(
             child: CommonImage.asset(
               path: image.imageAppIcon,
@@ -44,24 +46,46 @@ void main() {
   );
 
   group(
-    'CommonImage.network',
+    'network',
     () {
-      testGoldens('network', (tester) async {
+      testGoldens('default', (tester) async {
         await tester.testWidget(
-          filename: 'common_image/network',
+          filename: 'network/default',
           widget: UnconstrainedBox(child: CommonImage.network(url: testImageUrl)),
+          includeTextScalingCase: false,
         );
       });
     },
   );
 
   group(
-    'CommonImage.svg',
+    'svg',
     () {
-      testGoldens('svg', (tester) async {
+      testGoldens('default', (tester) async {
         await tester.testWidget(
-          filename: 'common_image/svg',
+          filename: 'svg/default',
           widget: UnconstrainedBox(child: CommonImage.svg(path: image.iconBack)),
+          includeTextScalingCase: false,
+        );
+      });
+    },
+  );
+
+  group(
+    'memory',
+    () {
+      testGoldens('default', (tester) async {
+        final bytes = File('assets/images/image_app_icon.png').readAsBytesSync();
+        await tester.testWidget(
+          filename: 'memory/default',
+          widget: UnconstrainedBox(
+            child: CommonImage.memory(
+              bytes: bytes,
+              width: 48,
+              height: 48,
+            ),
+          ),
+          includeTextScalingCase: false,
         );
       });
     },

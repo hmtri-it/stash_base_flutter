@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:nalsflutter/index.dart';
+
 import '../../../../common/index.dart';
 
 void main() {
@@ -11,7 +12,7 @@ void main() {
     () {
       testGoldens('basic', (tester) async {
         await tester.testWidget(
-          filename: 'common_text/basic',
+          filename: 'CommonText/basic',
           widget: const UnconstrainedBox(
             child: CommonText(
               'Hello',
@@ -21,22 +22,9 @@ void main() {
         );
       });
 
-      testGoldens('with linkify', (tester) async {
-        await tester.testWidget(
-          filename: 'common_text/with linkify',
-          widget: const UnconstrainedBox(
-            child: CommonText(
-              'Visit https://example.com',
-              style: TextStyle(fontSize: 16),
-              enableLinkify: true,
-            ),
-          ),
-        );
-      });
-
       testGoldens('with max lines and overflow', (tester) async {
         await tester.testWidget(
-          filename: 'common_text/with max lines and overflow',
+          filename: 'CommonText/with max lines and overflow',
           widget: const SizedBox(
             width: 100,
             child: CommonText(
@@ -45,6 +33,38 @@ void main() {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+          ),
+        );
+      });
+    },
+  );
+
+  group(
+    'linkify',
+    () {
+      testGoldens('default', (tester) async {
+        await tester.testWidget(
+          filename: 'linkify/default',
+          widget: CommonText.linkify(
+            'Visit https://example.com',
+            style: const TextStyle(fontSize: 16),
+            onOpenLink: (link) {},
+          ),
+        );
+      });
+    },
+  );
+
+  group(
+    'canTap',
+    () {
+      testGoldens('default', (tester) async {
+        await tester.testWidget(
+          filename: 'canTap/default',
+          widget: CommonText.canTap(
+            'Visit https://example.com',
+            style: const TextStyle(fontSize: 16),
+            onTap: () {},
           ),
         );
       });

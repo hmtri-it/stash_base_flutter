@@ -24,7 +24,7 @@ void main() {
         'when notifications are not empty',
         (tester) async {
           await tester.testWidget(
-            filename: 'home_page/when notifications are not empty',
+            filename: 'HomePage/when notifications are not empty',
             widget: const HomePage(),
             customPump: (tester) async {
               await tester.pump();
@@ -65,7 +65,7 @@ void main() {
         'when notifications are empty',
         (tester) async {
           await tester.testWidget(
-            filename: 'home_page/when notifications are empty',
+            filename: 'HomePage/when notifications are empty',
             widget: const HomePage(),
             customPump: (tester) async {
               await tester.pump();
@@ -93,7 +93,7 @@ void main() {
         'when notifications have error',
         (tester) async {
           await tester.testWidget(
-            filename: 'home_page/when notifications have error',
+            filename: 'HomePage/when notifications have error',
             widget: const HomePage(),
             customPump: (tester) async {
               await tester.pump();

@@ -8,10 +8,9 @@ void main(List<String> args) {
   final l10nPath = args[0];
 
   Directory(l10nPath).listSync().forEach((file) {
-    final langCode = file.path.split('/').last.split('.').first.split('_').last;
     final listL10n = convertArbToListL10n(File(file.path).readAsStringSync());
     final countValueMap = groupByValue(listL10n);
-    File(file.path).writeAsStringSync("{\n  \"@@locale\": \"$langCode\",\n${listL10n.map((l10n) {
+    File(file.path).writeAsStringSync("{\n  ${listL10n.map((l10n) {
       final line =
           (countValueMap[l10n.value]?.$1 ?? 0) >= 2 ? l10n.copyWith(isDupValue: true) : l10n;
 

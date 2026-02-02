@@ -33,6 +33,7 @@
   - [33. missing_golden_test](#33-missing_golden_test)
   - [34. avoid_using_datetime_now](#34-avoid_using_datetime_now)
   - [36. incorrect_golden_image_name](#36-incorrect_golden_image_name)
+  - [37. missing_test_group](#37-missing_test_group)
   - [39. avoid_using_enum_name_as_key](#39-avoid_using_enum_name_as_key)
 
 ## Common Parameters
@@ -986,6 +987,40 @@ testGoldens('valid credentials', (tester) async {
     widget: LoginPage(),
   );
 });
+```
+
+### 37. missing_test_group
+
+Test file phải có đủ một `group()` cho mỗi constructor (default + factory/named) của file source tương ứng. Lint đếm số constructor trong file lib và yêu cầu file test có đúng số group với tên trùng (tên class cho default, tên factory cho factory).
+
+**Parameters**: [common parameters](#common-parameters) + `test_folder_prefix` (default: `"test/widget_test"`)
+
+**QuickFix**: Không có
+
+```yaml
+- missing_test_group:
+  test_folder_prefix: "test/widget_test"
+```
+
+**Good**:
+
+```dart
+// confirm_dialog_test.dart (source: ConfirmDialog + deleteAccount, logOut)
+void main() {
+  group('ConfirmDialog', () { ... });
+  group('deleteAccount', () { ... });
+  group('logOut', () { ... });
+}
+```
+
+**Bad**:
+
+```dart
+// confirm_dialog_test.dart - missing groups
+void main() {
+  group('ConfirmDialog', () { ... });
+  // missing group('deleteAccount') and group('logOut')
+}
 ```
 
 ### 39. avoid_using_enum_name_as_key

@@ -22,7 +22,7 @@ void main() {
         'default state',
         (tester) async {
           await tester.testWidget(
-            filename: 'splash_page/default state',
+            filename: 'SplashPage/default state',
             widget: const SplashPage(),
             overrides: [
               splashViewModelProvider.overrideWith((ref) => MockSplashViewModel(

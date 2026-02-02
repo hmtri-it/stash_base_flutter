@@ -154,4 +154,5 @@ export 'ui/popup/common_snack_bar/common_snack_bar.dart';
 export 'ui/popup/confirm_dialog/confirm_dialog.dart';
 export 'ui/popup/error_dialog/error_dialog.dart';
 export 'ui/popup/maintenance_mode_dialog/maintenance_mode_dialog.dart';
+export 'ui/shared/shared_providers.dart';
 export 'ui/shared/shared_view_model.dart';

@@ -28,12 +28,12 @@ class _SuperLintPlugin extends PluginBase {
       AvoidUsingUnsafeCast(configs),
       MissingRunCatching(configs),
       UtilFunctionsMustBeStatic(configs),
-      MissingExtensionMethodForEvents(configs),
       MissingCommonScrollbar(configs),
       IncorrectFreezedDefaultValueType(configs),
       PreferSingleWidgetPerFile(configs),
       RequireMatchingFileAndClassName(configs),
       MissingGoldenTest(configs),
+      MissingTestGroup(configs),
       AvoidUsingDateTimeNow(configs),
       IncorrectGoldenImageName(configs),
     ];

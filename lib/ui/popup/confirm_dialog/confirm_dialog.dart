@@ -1,10 +1,11 @@
+// ignore_for_file: unused_element_parameter
+
 import 'package:flutter/material.dart';
 
 import '../../../index.dart';
 
 class ConfirmDialog extends BasePopup {
-  const ConfirmDialog({
-    super.key,
+  const ConfirmDialog._({
     required this.message,
     this.onConfirm,
     this.onCancel,
@@ -21,7 +22,7 @@ class ConfirmDialog extends BasePopup {
   factory ConfirmDialog.deleteAccount({
     required VoidCallback doOnConfirm,
   }) {
-    return ConfirmDialog(
+    return ConfirmDialog._(
       message: l10n.deleteAccountConfirm,
       onConfirm: doOnConfirm,
     );
@@ -30,7 +31,7 @@ class ConfirmDialog extends BasePopup {
   factory ConfirmDialog.logOut({
     required VoidCallback doOnConfirm,
   }) {
-    return ConfirmDialog(
+    return ConfirmDialog._(
       message: l10n.logoutConfirm,
       onConfirm: doOnConfirm,
     );

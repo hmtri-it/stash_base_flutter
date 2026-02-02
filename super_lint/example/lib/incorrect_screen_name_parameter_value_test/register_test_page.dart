@@ -49,7 +49,6 @@ extension AnalyticsHelperOnRegisterTestPage on FirebaseAnalyticsHelper {
   }
 }
 
-// ignore: missing_extension_method_for_events
 class RegisterTestPage extends BasePage {
   @override
   // expect_lint: incorrect_screen_name_parameter_value

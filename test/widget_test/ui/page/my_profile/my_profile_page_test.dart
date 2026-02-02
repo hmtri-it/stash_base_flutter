@@ -22,7 +22,7 @@ void main() {
         'when userData has email',
         (tester) async {
           await tester.testWidget(
-            filename: 'my_profile_page/when userData has email',
+            filename: 'MyProfilePage/when userData has email',
             widget: const MyProfilePage(),
             overrides: [
               myProfileViewModelProvider.overrideWith(
@@ -45,7 +45,7 @@ void main() {
         'when email is empty',
         (tester) async {
           await tester.testWidget(
-            filename: 'my_profile_page/when email is empty',
+            filename: 'MyProfilePage/when email is empty',
             widget: const MyProfilePage(),
             overrides: [
               myProfileViewModelProvider.overrideWith(
@@ -68,7 +68,7 @@ void main() {
         'when email is long',
         (tester) async {
           await tester.testWidget(
-            filename: 'my_profile_page/when email is long',
+            filename: 'MyProfilePage/when email is long',
             widget: const MyProfilePage(),
             overrides: [
               myProfileViewModelProvider.overrideWith(

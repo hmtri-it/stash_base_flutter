@@ -10,7 +10,7 @@ void main() {
     () {
       testGoldens('horizontal', (tester) async {
         await tester.testWidget(
-          filename: 'common_divider/horizontal',
+          filename: 'CommonDivider/horizontal',
           widget: const CommonDivider(
             dividerColor: Colors.black,
             thickness: 2,
@@ -21,7 +21,7 @@ void main() {
 
       testGoldens('vertical', (tester) async {
         await tester.testWidget(
-          filename: 'common_divider/vertical',
+          filename: 'CommonDivider/vertical',
           widget: const SizedBox(
             height: 100,
             child: CommonDivider(
@@ -36,7 +36,7 @@ void main() {
 
       testGoldens('horizontal with indent', (tester) async {
         await tester.testWidget(
-          filename: 'common_divider/horizontal with indent',
+          filename: 'CommonDivider/horizontal with indent',
           widget: const CommonDivider(
             dividerColor: Colors.black,
             thickness: 2,

@@ -11,7 +11,7 @@ class IncorrectGoldenImageName extends CommonLintRule<_IncorrectGoldenImageNameO
             configs: configs,
             paramsParser: _IncorrectGoldenImageNameOption.fromMap,
             problemMessage: (_) =>
-                'Golden image filename must start with page name and equal the test description',
+                'Golden image filename must start with parent group name and equal the test description',
           ),
         );
 
@@ -33,10 +33,6 @@ class IncorrectGoldenImageName extends CommonLintRule<_IncorrectGoldenImageNameO
       return;
     }
 
-    // Extract page name from test file path
-    final fileName = basenameWithoutExtension(resolver.path);
-    final pageName = fileName.replaceLast(pattern: '_test', replacement: '');
-
     context.registry.addMethodInvocation((node) {
       // Check if this is a testWidget method call inside testGoldens
       if (node.methodName.name != 'testWidget') {
@@ -45,11 +41,12 @@ class IncorrectGoldenImageName extends CommonLintRule<_IncorrectGoldenImageNameO
 
       // Find the parent testGoldens call to get the test description
       AstNode? current = node.parent;
+      MethodInvocation? testGoldensNode;
       String? testDescription;
 
       while (current != null) {
         if (current is MethodInvocation && current.methodName.name == 'testGoldens') {
-          // Get the first argument which is the test description
+          testGoldensNode = current;
           if (current.argumentList.arguments.isNotEmpty) {
             final firstArg = current.argumentList.arguments[0];
             if (firstArg is StringLiteral) {
@@ -61,7 +58,28 @@ class IncorrectGoldenImageName extends CommonLintRule<_IncorrectGoldenImageNameO
         current = current.parent;
       }
 
-      if (testDescription == null) {
+      if (testDescription == null || testGoldensNode == null) {
+        return;
+      }
+
+      // Find the nearest parent group() that contains this testGoldens
+      String? groupName;
+      current = testGoldensNode.parent;
+      while (current != null) {
+        if (current is MethodInvocation && current.methodName.name == 'group') {
+          if (current.argumentList.arguments.isNotEmpty) {
+            final firstArg = current.argumentList.arguments[0];
+            if (firstArg is StringLiteral) {
+              groupName = firstArg.stringValue;
+            }
+          }
+          break;
+        }
+        current = current.parent;
+      }
+
+      // If no parent group, skip (filename rule is based on group name)
+      if (groupName == null || groupName.isEmpty) {
         return;
       }
 
@@ -81,25 +99,26 @@ class IncorrectGoldenImageName extends CommonLintRule<_IncorrectGoldenImageNameO
         return;
       }
 
-      // Check Rule 1: filename must start with page name
-      if (!filenameValue.startsWith('$pageName/')) {
+      // Check Rule 1: filename must start with parent group name
+      if (!filenameValue.startsWith('$groupName/')) {
         reporter.atNode(
           filenameExpression,
           code.copyWith(
             problemMessage:
-                'Golden image filename must start with "$pageName/" (from test file name)',
+                'Golden image filename must start with "$groupName/" (parent group name)',
           ),
         );
         return;
       }
 
-      // Check Rule 2: the part after "$pageName/" must equal the test description
-      final expected = '$pageName/$testDescription';
+      // Check Rule 2: the part after "$groupName/" must equal the test description
+      final expected = '$groupName/$testDescription';
       if (filenameValue != expected) {
         reporter.atNode(
           filenameExpression,
           code.copyWith(
-            problemMessage: 'Golden image filename must equal "$expected" (page/test description)',
+            problemMessage:
+                'Golden image filename must equal "$expected" (group name / test description)',
           ),
         );
       }
@@ -126,9 +145,6 @@ class _IncorrectGoldenImageNameFix extends CommonQuickFix<_IncorrectGoldenImageN
     // Only handle in test files
     if (!resolver.path.endsWith('_test.dart')) return;
 
-    final fileName = basenameWithoutExtension(resolver.path);
-    final pageName = fileName.replaceLast(pattern: '_test', replacement: '');
-
     context.registry.addMethodInvocation((node) {
       // Only handle testWidget calls
       if (node.methodName.name != 'testWidget') return;
@@ -146,9 +162,11 @@ class _IncorrectGoldenImageNameFix extends CommonQuickFix<_IncorrectGoldenImageN
 
       // Locate the surrounding testGoldens to grab description
       AstNode? current = node.parent;
+      MethodInvocation? testGoldensNode;
       String? testDescription;
       while (current != null) {
         if (current is MethodInvocation && current.methodName.name == 'testGoldens') {
+          testGoldensNode = current;
           if (current.argumentList.arguments.isNotEmpty) {
             final firstArg = current.argumentList.arguments[0];
             if (firstArg is StringLiteral) {
@@ -159,9 +177,26 @@ class _IncorrectGoldenImageNameFix extends CommonQuickFix<_IncorrectGoldenImageN
         }
         current = current.parent;
       }
-      if (testDescription == null) return;
+      if (testDescription == null || testGoldensNode == null) return;
 
-      final expected = "$pageName/$testDescription";
+      // Find the nearest parent group() that contains this testGoldens
+      String? groupName;
+      current = testGoldensNode.parent;
+      while (current != null) {
+        if (current is MethodInvocation && current.methodName.name == 'group') {
+          if (current.argumentList.arguments.isNotEmpty) {
+            final firstArg = current.argumentList.arguments[0];
+            if (firstArg is StringLiteral) {
+              groupName = firstArg.stringValue;
+            }
+          }
+          break;
+        }
+        current = current.parent;
+      }
+      if (groupName == null || groupName.isEmpty) return;
+
+      final expected = '$groupName/$testDescription';
 
       final changeBuilder = reporter.createChangeBuilder(
         message: "Set filename to '$expected'",

@@ -29,7 +29,6 @@ custom_lint:
     - util_functions_must_be_static:
       utils_folder_path: "lib/util_functions_must_be_static_test/utils"
     - missing_run_catching:
-    - missing_extension_method_for_events:
     - missing_common_scrollbar:
       common_scrollbar_widget_name: "CommonScrollbar"
     - avoid_dynamic:
@@ -58,3 +57,5 @@ custom_lint:
         - "lib/excluded_test/**/*.dart"
       includes:
         - "**/*_test.dart"
+    - missing_test_group:
+      test_folder_prefix: "test/widget_test"

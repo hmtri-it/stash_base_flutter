@@ -12,7 +12,7 @@ void main() {
         'default',
         (tester) async {
           await tester.testWidget(
-            filename: 'error_dialog/default',
+            filename: 'error/default',
             widget: ErrorDialog.error(message: 'エラーが発生しました'),
             fullHeightDeviceCases: [],
             includeTextScalingCase: false,
@@ -24,7 +24,7 @@ void main() {
         'long message',
         (tester) async {
           await tester.testWidget(
-            filename: 'error_dialog/long message',
+            filename: 'error/long message',
             widget: ErrorDialog.error(
               message: '接続に失敗しました。しばらく経ってから再度お試しください。ネットワークの設定をご確認ください。',
             ),
@@ -43,7 +43,7 @@ void main() {
         'default',
         (tester) async {
           await tester.testWidget(
-            filename: 'error_dialog/default',
+            filename: 'errorWithRetry/default',
             widget: ErrorDialog.errorWithRetry(
               message: 'エラーが発生しました',
               onRetryPressed: () {},
@@ -58,7 +58,7 @@ void main() {
         'long message with line breaks',
         (tester) async {
           await tester.testWidget(
-            filename: 'error_dialog/long message with line breaks',
+            filename: 'errorWithRetry/long message with line breaks',
             widget: ErrorDialog.errorWithRetry(
               message: '接続に失敗しました。\n\nしばらく経ってから再度お試しください。\nネットワークの設定をご確認ください。',
               onRetryPressed: () {},

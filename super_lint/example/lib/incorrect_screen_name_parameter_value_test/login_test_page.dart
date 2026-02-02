@@ -46,7 +46,6 @@ extension AnalyticsHelperOnLoginTestPage on FirebaseAnalyticsHelper {
   }
 }
 
-// ignore: missing_extension_method_for_events
 class LoginTestPage extends BasePage {
   @override
   ScreenViewEvent get screenViewEvent => ScreenViewEvent(screenName: ScreenName.loginTestPage);

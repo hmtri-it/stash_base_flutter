@@ -11,21 +11,21 @@ void main() {
     () {
       testGoldens('when text is empty', (tester) async {
         await tester.testWidget(
-          filename: 'avatar_view/when text is empty',
+          filename: 'AvatarView/when text is empty',
           widget: const UnconstrainedBox(child: AvatarView(text: '')),
         );
       });
 
       testGoldens('when text is not empty', (tester) async {
         await tester.testWidget(
-          filename: 'avatar_view/when text is not empty',
+          filename: 'AvatarView/when text is not empty',
           widget: const UnconstrainedBox(child: AvatarView(text: 'Minh')),
         );
       });
 
       testGoldens('when isActive is true', (tester) async {
         await tester.testWidget(
-          filename: 'avatar_view/when isActive is true',
+          filename: 'AvatarView/when isActive is true',
           widget: const UnconstrainedBox(child: AvatarView(text: 'Minh', isActive: true)),
         );
       });
@@ -34,7 +34,7 @@ void main() {
         'when backgroundColor is red textColor is blue',
         (tester) async {
           await tester.testWidget(
-            filename: 'avatar_view/when backgroundColor is red textColor is blue',
+            filename: 'AvatarView/when backgroundColor is red textColor is blue',
             widget: UnconstrainedBox(
               child: AvatarView(
                 text: 'Minh',

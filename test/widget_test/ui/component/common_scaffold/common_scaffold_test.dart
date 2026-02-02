@@ -11,7 +11,7 @@ void main() {
     () {
       testGoldens('basic', (tester) async {
         await tester.testWidget(
-          filename: 'common_scaffold/basic',
+          filename: 'CommonScaffold/basic',
           widget: CommonScaffold(
             appBar: CommonAppBar(
               text: 'Title',
@@ -25,7 +25,7 @@ void main() {
 
       testGoldens('with drawer and fab', (tester) async {
         await tester.testWidget(
-          filename: 'common_scaffold/with drawer and fab',
+          filename: 'CommonScaffold/with drawer and fab',
           widget: CommonScaffold(
             appBar: CommonAppBar(
               text: 'Title',

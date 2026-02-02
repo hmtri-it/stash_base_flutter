@@ -684,23 +684,21 @@ For implementation details, see [Custom Lint Implementation Guide](./custom_lint
 
 ### 37. missing_test_group
 
-- **Summary**: Test files must declare all required groups (default: "happy" and "unhappy").
+- **Summary**: Test file must have one `group()` per constructor (default + factory/named) from the corresponding source file. The lint counts constructors in the lib file and requires the test file to have the same number of groups with matching names (e.g. class name for default, factory name for factory).
 - **Example**:
   ```dart
-  // Incorrect - missing required groups
+  // Source: confirm_dialog.dart has ConfirmDialog (default), deleteAccount, logOut
+
+  // Incorrect - missing groups for deleteAccount and logOut
   void main() {
-    group('happy', () { ... }); // missing 'unhappy' group
+    group('ConfirmDialog', () { ... });
   }
 
-  // Correct - has required groups
+  // Correct - one group per constructor
   void main() {
-    group('happy', () {
-      // golden tests
-    });
-
-    group('unhappy', () {
-      // other tests
-    });
+    group('ConfirmDialog', () { ... });
+    group('deleteAccount', () { ... });
+    group('logOut', () { ... });
   }
   ```
 

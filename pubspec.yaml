@@ -1,7 +1,7 @@
 name: nalsflutter
 description: A new Flutter project.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
-version: 1.6.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -51,10 +51,10 @@ dependencies:
   injectable: 2.5.1
   intl: 0.20.2
   json_annotation: 4.9.0
-  mime: 2.0.0
+#   mime: 2.0.0
   package_info_plus: 8.3.0
   path_provider: 2.1.5
-  popup_menu: 2.1.0
+#   popup_menu: 2.1.0
   rxdart: 0.28.0
   slang: 4.12.1
 dev_dependencies:
