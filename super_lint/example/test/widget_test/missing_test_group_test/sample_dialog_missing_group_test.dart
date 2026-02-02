@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_hard_coded_strings, prefer_named_parameters
+// ignore_for_file: avoid_hard_coded_strings, prefer_named_parameters, missing_golden_test
 // ~.~.~.~.~.~.~.~ THE FOLLOWING CASES SHOULD BE WARNED ~.~.~.~.~.~.~.~
 
 // Invalid: missing groups for foo and bar (source has SampleDialogMissingGroup, foo, bar)
